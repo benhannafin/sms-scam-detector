@@ -59,7 +59,7 @@ Not built yet (designed for later): feedback API, feedback service and store, sc
 | 10 | Self-review and fixes | Done |
 | 11 | Tuning and evaluation | Done |
 | 12 | Failure handling and hardening | Done |
-| 12b | Retrain with modern data (model v2) | In progress |
+| 12b | Retrain with modern data (model v2) | Done |
 | 13 | User testing and final fixes | Not started |
 
 ---
@@ -670,7 +670,7 @@ It runs in three steps, with a check-in between each:
 **Then:** Stage 12 is done after item 3, and Stage 13 is user testing.
 
 ## Stage 12b – Retrain with modern data (model v2)
-**Status:** In progress (approved 23 Nov; answers below in decision 046: line-by-line UTF-8/cp1252 decoding; "Job Advertisement" is spam too, giving 282 spam and 780 smishing; the raw Smishtank file is kept out of the repo; v1's split is kept for the original dataset)
+**Status:** Done (23 Nov; live with model v2 and the decision 047 rule. Answers recorded in decision 046: line-by-line UTF-8/cp1252 decoding; "Job Advertisement" is spam too, giving 282 spam and 780 smishing; the raw Smishtank file is kept out of the repo; v1's split is kept for the original dataset)
 **Goal:** retrain the model with modern scam and genuine texts so it handles today's messages better, then compare v2 with v1 fairly before the app switches to v2 (decision 046). Placed before Stage 13 so user testing tests the shipped model. Numbered 12b so earlier decisions that refer to "Stage 13" (038) stay correct.
 
 **New data (checked 23 Nov, read-only):**
@@ -725,7 +725,7 @@ Neither file shares an exact text with the reference set.
 - [x] v2 trained, the test set scored once, and the comparison reported
 - [x] Threshold re-check reported (no change without approval)
 - [x] App switched to v2 after the developer reviews the comparison
-- [ ] Tests pass; docs updated; committed; redeployed (developer chose to ship as is, 23 Nov: 3 flagged genuine account texts recorded as a known limitation in decision 047; 355 tests pass; committed; redeploy pending)
+- [x] Tests pass; docs updated; committed; redeployed (developer chose to ship as is, 23 Nov: 3 flagged genuine account texts recorded as a known limitation in decision 047; 355 tests pass; committed `3d163c2`; live: `/health` ok, the "Hi mum" text shows Be careful with warning signs, the page has the new wording, and the smoke test passes)
 **Results (23 Nov; v2 C = 1):**
 
 Data after combined cleaning: Mishra 5,707, Smishtank 976, genuine 150. Test set: Mishra 1,142 (v1's original test messages), Smishtank 196, genuine 30.
