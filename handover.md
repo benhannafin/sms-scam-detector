@@ -2,7 +2,7 @@
 
 **Read this first.** This file lets any AI assistant (or person) pick up the project with no prior context. It's updated at the end of every working session. For full detail, it points to the other files in this repo.
 
-**Last updated:** 23 Nov 2026 · **Current stage:** 12b – Retrain with modern data (built; waiting for the developer's review before commit)
+**Last updated:** 23 Nov 2026 · **Current stage:** 13 – User testing and final fixes (planning)
 
 ---
 
@@ -106,16 +106,16 @@ pytest
 | 10 | Self-review and fixes | Done (synth restyle live, decision 039; self-review found no usability problems; model findings carried to Stage 11) |
 | 11 | Tuning and evaluation | Done (reference set; warning signs in `app/signals`; 0 missed scams on both halves; decisions 040, 041; live) |
 | 12 | Failure handling and hardening | Done (no highlights 042; warning-sign reasons 043; cold start, pins, security headers, `/health` 044; 335 tests; live) |
-| 12b | Retrain with modern data (model v2) | **Built, not committed:** v2 trained (decision 046), app switched to v2, "Be careful" grouping rule (047); 355 tests. Developer reviewing the trade-off (3 hard genuine texts now flagged) |
-| 13 | User testing and final fixes (moved last, decision 038) | Not started |
+| 12b | Retrain with modern data (model v2) | Done and live (v2 on 3 sources, decision 046; "Be careful" grouping rule, 047; 355 tests; 3 hard genuine account texts flagged, a known limitation) |
+| 13 | User testing and final fixes (moved last, decision 038) | **Planning** (by email and Google Form, agreed 15 Nov; plan still to write) |
 
 ## 8. Next action
 
 **Stage 12b (model v2)** is built but not committed.
 - **What's done:** the developer approved v2 (decisions 046, 047), and the results are in Stage 12b's notes in `plan.md`. The raw Smishtank file is git-ignored; never commit it.
-- **Shipping:** the developer chose to ship as is (3 flagged genuine account texts are a known limitation, decision 047). It's committed. Next: redeploy and check live, then the developer writes the 12b learning log entry and Stage 12b is marked *Done*.
+- **Shipping:** the developer chose to ship as is (3 flagged genuine account texts are a known limitation, decision 047). It's committed (`3d163c2`) and live. The 12b learning log entry is still a placeholder for the developer.
 
-After that, plan **Stage 13** (user testing and final fixes), the last stage. The draft design is in Stage 13's notes in `plan.md` (5 people, think-aloud, 6 made-up messages including the "Hi mum" scam, notes sheet plus the System Usability Scale, consent, severity ratings). Confirm it with the developer, update it for the changes since (warning-sign reasons, no highlights, unknown-sender wording), then draft the materials in `docs/usability/`. The developer should check with the lecturer about consent and ethics before booking anyone.
+Next: plan **Stage 13** (user testing and final fixes), the last stage. The developer wants remote testing: an email to 5 people with the site link, plus a Google Form (anonymous, consent page, 6 tasks, the "Hi mum" question, the System Usability Scale). Claude writes the form questions and email; the developer builds the form. The developer still needs to share the Deliverable 2 brief. The draft design is in Stage 13's notes in `plan.md` (5 people, think-aloud, 6 made-up messages including the "Hi mum" scam, notes sheet plus the System Usability Scale, consent, severity ratings). Confirm it with the developer, update it for the changes since (warning-sign reasons, no highlights, unknown-sender wording), then draft the materials in `docs/usability/`. The developer should check with the lecturer about consent and ethics before booking anyone.
 - **Stage 12, done and live:** no highlights (042), warning-sign reasons (043), cold start, pinned versions, security headers and `/health` (044); 335 tests.
 - **Stage 11 summary:** a reference set of 53 messages, plus warning signs, fixed the "Hi mum" problem (0 missed scams on both halves, decisions 040, 041). Known limitation: many results are Unsure.
 - **Deploying:** always run the commands from the project folder (a run from the home folder failed on 15 Nov).
