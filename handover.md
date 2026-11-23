@@ -2,7 +2,7 @@
 
 **Read this first.** This file lets any AI assistant (or person) pick up the project with no prior context. It's updated at the end of every working session. For full detail, it points to the other files in this repo.
 
-**Last updated:** 15 Nov 2026 · **Current stage:** 13 – User testing and final fixes (planning)
+**Last updated:** 23 Nov 2026 · **Current stage:** 12b – Retrain with modern data (built; waiting for the developer's review before commit)
 
 ---
 
@@ -30,7 +30,7 @@
 | --- | --- |
 | `handover.md` | This file – current state and next steps |
 | `plan.md` | Architecture summary, conventions, workflow, all stages with status and detail |
-| `docs/decisions.md` | Architecture decision record: 45 decisions with context, alternatives and consequences |
+| `docs/decisions.md` | Architecture decision record: 47 decisions with context, alternatives and consequences |
 | `CLAUDE.md` | Standing instructions for Claude Code (also useful for any AI) |
 | `docs/learning_log.md` | Developer's own summaries after each stage |
 | `docs/ui-design.md` | Approved UI design spec for Stage 8 |
@@ -106,11 +106,16 @@ pytest
 | 10 | Self-review and fixes | Done (synth restyle live, decision 039; self-review found no usability problems; model findings carried to Stage 11) |
 | 11 | Tuning and evaluation | Done (reference set; warning signs in `app/signals`; 0 missed scams on both halves; decisions 040, 041; live) |
 | 12 | Failure handling and hardening | Done (no highlights 042; warning-sign reasons 043; cold start, pins, security headers, `/health` 044; 335 tests; live) |
-| 13 | User testing and final fixes (moved last, decision 038) | **Planning** |
+| 12b | Retrain with modern data (model v2) | **Built, not committed:** v2 trained (decision 046), app switched to v2, "Be careful" grouping rule (047); 355 tests. Developer reviewing the trade-off (3 hard genuine texts now flagged) |
+| 13 | User testing and final fixes (moved last, decision 038) | Not started |
 
 ## 8. Next action
 
-Plan **Stage 13** (user testing and final fixes), the last stage. The draft design is in Stage 13's notes in `plan.md` (5 people, think-aloud, 6 made-up messages including the "Hi mum" scam, notes sheet plus the System Usability Scale, consent, severity ratings). Confirm it with the developer, update it for the changes since (warning-sign reasons, no highlights, unknown-sender wording), then draft the materials in `docs/usability/`. The developer should check with the lecturer about consent and ethics before booking anyone.
+**Stage 12b (model v2)** is built but not committed.
+- **What's done:** the developer approved v2 (decisions 046, 047), and the results are in Stage 12b's notes in `plan.md`. The raw Smishtank file is git-ignored; never commit it.
+- **Shipping:** the developer chose to ship as is (3 flagged genuine account texts are a known limitation, decision 047). It's committed. Next: redeploy and check live, then the developer writes the 12b learning log entry and Stage 12b is marked *Done*.
+
+After that, plan **Stage 13** (user testing and final fixes), the last stage. The draft design is in Stage 13's notes in `plan.md` (5 people, think-aloud, 6 made-up messages including the "Hi mum" scam, notes sheet plus the System Usability Scale, consent, severity ratings). Confirm it with the developer, update it for the changes since (warning-sign reasons, no highlights, unknown-sender wording), then draft the materials in `docs/usability/`. The developer should check with the lecturer about consent and ethics before booking anyone.
 - **Stage 12, done and live:** no highlights (042), warning-sign reasons (043), cold start, pinned versions, security headers and `/health` (044); 335 tests.
 - **Stage 11 summary:** a reference set of 53 messages, plus warning signs, fixed the "Hi mum" problem (0 missed scams on both halves, decisions 040, 041). Known limitation: many results are Unsure.
 - **Deploying:** always run the commands from the project folder (a run from the home folder failed on 15 Nov).
@@ -131,6 +136,7 @@ Newest first. One entry per session: what was done, what was decided, what's nex
 
 | Date | Summary |
 | --- | --- |
+| 23 Nov 2026 | Deliverable 2 tidy-up (unused `contributions` removed, decision 045; README). Stage 12b built: model v2 trained on Mishra + Smishtank 2024 + 150 made-up genuine texts (046); v1's split kept for a fair comparison. Scams missed on the new test set: 18 → 6 confident misses. New "Be careful" grouping rule (047) cuts uncertain results by about half with no extra misses, but flags 3 hard genuine account texts on the reference set. Not yet committed. |
 | 15 Nov 2026 | Stage 12 done and live: highlights removed (042); reasons are now 11 named warning signs with a "why" (043); cold-start message, pinned versions, security headers, `/health` and edge-case tests (044). 335 tests pass. Next: plan Stage 13 (user testing). |
 | 14 Nov 2026 | Stage 11 done: reference set of 53 messages (8 real Irish scam texts); unknown-sender assumption and three warning signs in `app/signals` fixed the "Hi mum" problem, with 0 missed scams on both halves (decisions 040, 041). |
 | 14 Nov 2026 | Stage 10 done: UI restyled to an intense, synth-inspired neumorphic look after the developer approved a prototype (decision 039), and redeployed. Stage order changed: self-review now, user testing moved to a new Stage 13 (decision 038). The developer's self-review found no usability problems, but the model's reasons are weak and it misses requests for money ("Hi mum" scam at 91% legitimate). Next: plan Stage 11 around that. |
