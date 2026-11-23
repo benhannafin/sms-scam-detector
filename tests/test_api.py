@@ -15,7 +15,6 @@ def scam_prediction():
         label="smishing",
         probabilities={"ham": 0.1, "spam": 0.1, "smishing": 0.8},
         recognised_terms=2,
-        contributions={"urltoken": {"ham": -0.6, "spam": 0.1, "smishing": 0.5}},
     )
 
 

@@ -8,11 +8,11 @@ from app.classifier import MockClassifier, Prediction, load_model
 from app.explainer import NO_SIGNS, Reason
 
 
-def make_prediction(label, top, recognised_terms=3, contributions=None):
+def make_prediction(label, top, recognised_terms=3):
     """A Prediction whose most likely label has probability `top`."""
     others = [other for other in ("ham", "spam", "smishing") if other != label]
     probabilities = {label: top, others[0]: (1 - top) / 2, others[1]: (1 - top) / 2}
-    return Prediction(label, probabilities, recognised_terms, contributions or {})
+    return Prediction(label, probabilities, recognised_terms)
 
 
 def check_with(prediction, message="anything"):
@@ -50,15 +50,14 @@ def test_no_recognised_terms_is_unsure_even_when_confident():
 
 def test_unsure_never_says_no_common_scam_signs_found():
     # Leaning ham with no warning signs: the explainer alone would return NO_SIGNS.
-    result = check_with(make_prediction("ham", 0.6, contributions={"later": {"ham": 0.2, "spam": -0.1, "smishing": -0.1}}), "see you later")
+    result = check_with(make_prediction("ham", 0.6), "see you later")
     assert result.label == "unsure"
     assert NO_SIGNS not in result.reasons
     assert result.reasons == []
 
 
 def test_unsure_keeps_the_other_reasons():
-    contributions = {"urltoken": {"ham": -0.6, "spam": 0.1, "smishing": 0.5}}
-    result = check_with(make_prediction("smishing", 0.55, contributions=contributions), "visit www.prize.com")
+    result = check_with(make_prediction("smishing", 0.55), "visit www.prize.com")
     assert result.label == "unsure"
     assert result.reasons == [LINK]
 
@@ -70,7 +69,7 @@ def test_unsure_with_no_signs_shows_no_fallback():
 
 
 def test_rated_result_keeps_the_explainer_reasons():
-    result = check_with(make_prediction("ham", 0.9, contributions={"later": {"ham": 0.2, "spam": -0.1, "smishing": -0.1}}), "see you later")
+    result = check_with(make_prediction("ham", 0.9), "see you later")
     assert result.label == "ham"
     assert result.reasons == [NO_SIGNS]
 
@@ -157,14 +156,12 @@ def test_warning_signs_beat_low_confidence_for_a_legitimate_lean():
 
 
 def test_warning_signs_drop_no_common_scam_signs_found():
-    contributions = {"later": {"ham": 0.2, "spam": -0.1, "smishing": -0.1}}
-    result = check_with(make_prediction("ham", 0.9, contributions=contributions), "new number see you later")
+    result = check_with(make_prediction("ham", 0.9), "new number see you later")
     assert NO_SIGNS not in result.reasons
 
 
 def test_signs_come_first_on_a_scam_result_and_keep_its_label():
-    contributions = {"urltoken": {"ham": -0.6, "spam": 0.1, "smishing": 0.5}}
-    result = check_with(make_prediction("smishing", 0.9, contributions=contributions), "send me 450 at www.pay.com")
+    result = check_with(make_prediction("smishing", 0.9), "send me 450 at www.pay.com")
     assert (result.label, result.status) == ("smishing", "rated")
     assert result.reasons == [MONEY, LINK]
 

@@ -1,5 +1,5 @@
-"""Load the saved model and classify cleaned text (rules in decision 032)."""
-from dataclasses import dataclass, field
+"""Load the saved model and classify cleaned text (rules in decisions 032, 045)."""
+from dataclasses import dataclass
 import hashlib
 from pathlib import Path
 import warnings
@@ -22,8 +22,6 @@ class Prediction:
     label: str
     probabilities: dict
     recognised_terms: int
-    # For each term in the message: how much it added to (or took from) each class's score.
-    contributions: dict = field(default_factory=dict)
 
 
 class Classifier:
@@ -32,8 +30,6 @@ class Classifier:
     def __init__(self, model):
         self._model = model
         self._vectorizer = model.named_steps["tfidfvectorizer"]
-        self._weights = model.named_steps["logisticregression"].coef_
-        self._terms = self._vectorizer.get_feature_names_out()
 
     def classify(self, cleaned_text):
         """Return a Prediction for one cleaned message."""
@@ -41,23 +37,11 @@ class Classifier:
         probabilities = {
             label: float(score) for label, score in zip(self._model.classes_, scores)
         }
-        features = self._vectorizer.transform([cleaned_text])
         return Prediction(
             label=max(probabilities, key=probabilities.get),
             probabilities=probabilities,
-            recognised_terms=features.nnz,
-            contributions=self._contributions(features),
+            recognised_terms=self._vectorizer.transform([cleaned_text]).nnz,
         )
-
-    def _contributions(self, features):
-        # Each term's contribution to a class is its TF-IDF value times its learned weight.
-        return {
-            str(self._terms[index]): {
-                label: float(value * self._weights[row, index])
-                for row, label in enumerate(self._model.classes_)
-            }
-            for index, value in zip(features.indices, features.data)
-        }
 
 
 def load_model(version, directory=MODELS_DIR):

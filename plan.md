@@ -16,7 +16,7 @@ Layered modular monolith: one Flask app, one module per component, modules talk 
 | API | `api` | `POST /api/check`: `{message}` → `{label, confidence, status, reasons}` |
 | Application | `check_service` | Check a message: text → check result (applies the Unsure rule) |
 | ML | `preprocessor` | Clean the text: raw text → cleaned text with tokens |
-| ML | `classifier` | Classify: cleaned text → label + probability per class + recognised-term count + term contributions; Load model: version → model |
+| ML | `classifier` | Classify: cleaned text → label + probability per class + recognised-term count; Load model: version → model |
 | ML | `explainer` | Explain: cleaned text + prediction → up to 3 reasons, each a warning sign with why it matters, or a fallback (decision 043) |
 | Application | `signals` | Find signs: cleaned text → list of warning signs; 3 of the 11 can change a result (decisions 041, 043) |
 | Offline | `training` | Trains, evaluates and saves the model file |

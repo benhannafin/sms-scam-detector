@@ -52,6 +52,7 @@ Every significant design decision, with the reasoning behind it. Add a new entry
 | 042 | No highlighted words; "Your message" shown as plain text | Accepted |
 | 043 | Reasons are named warning signs with a "why", not model words | Accepted |
 | 044 | Hardening: cold-start message, pinned versions, security headers, health check | Accepted |
+| 045 | Remove the unused contributions field from Prediction | Accepted |
 
 ---
 
@@ -445,3 +446,10 @@ An `origin` column marks each message, and results are reported separately for e
 - **Strict-Transport-Security:** Azure already enforces HTTPS (037), and the header can make local testing awkward.
 - **A health check that's always 200:** monitors couldn't tell when the model failed.
 **Consequences:** No change to how messages are classified, so the reference-set results stay the same. Google Fonts must stay allowed in the policy, or the page falls back to system fonts. Indirect dependencies can still change between deploys.
+
+## 045 – Remove the unused contributions field from Prediction
+**Status:** Accepted (23 Nov 2026)
+**Context:** `Prediction.contributions` held each term's contribution to each class (033), for the explainer's word reasons. Since 043, reasons come from warning signs, so nothing uses it. It was still calculated on every check.
+**Decision:** Remove `contributions` from `Prediction`, along with the classifier code that calculated it.
+**Alternatives considered:** Keep it, in case reasons ever return to model words; keep it but document it as unused.
+**Consequences:** The Classify interface becomes cleaned text → `Prediction(label, probabilities, recognised_terms)`. Results, reasons and the API are unchanged.

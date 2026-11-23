@@ -2,13 +2,25 @@
 
 A web app that checks a pasted text message and rates it as **Legitimate**, **Marketing spam** or **Likely scam**, with a confidence level and the reasons. Low-confidence results show **Unsure**. Messages are never stored.
 
-> Work in progress – see `plan.md` for the build plan and `docs/decisions.md` for design decisions.
+**Live:** https://sms-scam-detector-ie.azurewebsites.net · **Design decisions:** [docs/decisions.md](docs/decisions.md) · **Build plan and stages:** [plan.md](plan.md)
 
-## Setup (Windows, PowerShell)
+Built and tested with Python 3.13.
+
+## Setup
+
+**Windows (PowerShell):**
 
 ```powershell
 py -m venv .venv
 .venv\Scripts\Activate.ps1
+pip install -r requirements-dev.txt
+```
+
+**macOS / Linux:**
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements-dev.txt
 ```
 
@@ -19,6 +31,21 @@ pip install -r requirements-dev.txt
 ```powershell
 pytest
 ```
+
+One command runs all ~330 tests. Each component has its own test file in `tests/` (for example `test_classifier.py`, `test_check_service.py`, `test_api.py`).
+
+## Swap the AI component for the mock
+
+The check service is given its classifier rather than creating one, so swapping the real model for the mock is one line:
+
+```python
+from app import create_app
+from app.classifier import MockClassifier
+
+app = create_app(classifier=MockClassifier())   # instead of create_app()
+```
+
+`MockClassifier` has the same `classify` interface as the real model and returns a fixed answer (by default, Legitimate), so no model file is needed. The tests use it this way; see `tests/test_check_service.py` and `tests/test_api.py`.
 
 ## Run the app
 
@@ -102,19 +129,23 @@ The free plan sleeps after about 20 minutes idle, so the first visit afterwards 
 
 ## Project structure
 
-| Folder | Purpose |
-| --- | --- |
-| `app/web` | Web pages |
-| `app/api` | REST API (`POST /api/check`) |
-| `app/check_service` | Runs a check, applies the Unsure rule |
-| `app/preprocessor` | Cleans message text |
-| `app/classifier` | The ML model (+ a mock) |
-| `app/explainer` | Reasons behind a result |
-| `training/` | Trains and saves the model |
-| `models/` | Saved model files |
-| `data/` | Dataset |
-| `tests/` | Automated tests |
-| `docs/` | Decisions and learning log |
+| Folder | Component | Purpose |
+| --- | --- | --- |
+| `app/web` | Web UI | Check and result pages, styles and script |
+| `app/api` | REST API | `POST /api/check`, input validation, rate limiting |
+| `app/check_service` | Check service | Runs a check; applies the Unsure rules and warning signs |
+| `app/preprocessor` | Text preprocessor | Cleans message text (links, phone numbers and money become tokens) |
+| `app/classifier` | Classifier (AI component) | Loads the ML model and classifies text; includes a mock with the same interface |
+| `app/explainer` | Explainer | Turns a result into up to 3 reasons people can read |
+| `app/signals` | Warning signs | Hand-written warning signs and why they matter (decisions 040, 041, 043) |
+| `training/` | Retraining (run by hand) | Loads and cleans the dataset, trains, evaluates and saves the model; scores the reference set |
+| `models/` | Model store | The saved model, its checksum and its metrics |
+| `scripts/` | Smoke test | Checks a deployed site works (`scripts/smoke_test.py`) |
+| `data/` | Data | Training dataset and the Stage 11 reference set |
+| `tests/` | Tests | One test file per component |
+| `docs/` | Documentation | Decisions, UI design spec, learning log, self-review |
+
+`create_app()` in `app/__init__.py` connects the components. Each package's `__init__.py` lists what other packages may use from it; packages only talk through those names.
 
 ## Data
 
