@@ -21,21 +21,60 @@ def check_with(prediction, message="anything"):
 
 @pytest.fixture(scope="module")
 def real_service():
-    return CheckService(load_model("v1"))
+    return CheckService(load_model("v2"))
 
 
-def test_threshold_placeholder_is_0_7():
+def probs(ham, spam, smishing, top=None, recognised_terms=3):
+    """A Prediction with exact probabilities; the model's top label is the highest."""
+    probabilities = {"ham": ham, "spam": spam, "smishing": smishing}
+    return Prediction(top or max(probabilities, key=probabilities.get), probabilities, recognised_terms)
+
+
+def test_threshold_is_0_7():
     assert UNSURE_THRESHOLD == 0.7
 
 
-def test_confidence_at_the_threshold_is_rated():
-    result = check_with(make_prediction("smishing", 0.7))
-    assert (result.label, result.status, result.confidence) == ("smishing", "rated", 0.7)
+def test_genuine_at_the_threshold_is_rated():
+    result = check_with(probs(0.7, 0.2, 0.1))
+    assert (result.label, result.status, result.confidence) == ("ham", "rated", 0.7)
 
 
-def test_confidence_just_under_the_threshold_is_unsure():
-    result = check_with(make_prediction("smishing", 0.69))
+def test_genuine_just_under_the_threshold_is_unsure():
+    result = check_with(probs(0.69, 0.16, 0.15))
     assert (result.label, result.status, result.confidence) == ("unsure", "low_confidence", 0.69)
+
+
+# ---------- Safer grouping rule (decision 047) ----------
+
+def test_spam_needs_0_7_on_its_own():
+    assert check_with(probs(0.1, 0.7, 0.2)).label == "spam"
+
+
+def test_unwanted_but_unclear_which_shows_likely_scam_with_the_combined_confidence():
+    # Spam 0.45 + scam 0.4 = 0.85 unwanted; neither reaches 0.7 alone.
+    result = check_with(probs(0.15, 0.45, 0.4))
+    assert (result.label, result.status) == ("smishing", "rated")
+    assert result.confidence == pytest.approx(0.85)
+
+
+def test_grouped_likely_scam_gets_scam_reasons_not_spam_reasons():
+    # The model's top label is spam, but the result shown is Likely scam: reasons follow the result.
+    result = check_with(probs(0.15, 0.45, 0.4), "see you at the cinema")
+    assert [r.text for r in result.reasons] == ["The wording is similar to scam texts the model learned from."]
+
+
+def test_scam_at_0_7_is_rated_likely_scam():
+    assert check_with(probs(0.2, 0.1, 0.7)).label == "smishing"
+
+
+def test_neither_genuine_nor_unwanted_reaching_0_7_is_unsure():
+    result = check_with(probs(0.35, 0.3, 0.35, top="ham"))
+    assert (result.label, result.status) == ("unsure", "low_confidence")
+
+
+def test_confident_genuine_is_never_turned_into_a_warning():
+    # The grouping rule only adds warnings when genuine is under the threshold.
+    assert check_with(probs(0.71, 0.0, 0.29)).label == "ham"
 
 
 def test_a_different_threshold_can_be_given():
@@ -57,14 +96,14 @@ def test_unsure_never_says_no_common_scam_signs_found():
 
 
 def test_unsure_keeps_the_other_reasons():
-    result = check_with(make_prediction("smishing", 0.55), "visit www.prize.com")
+    result = check_with(make_prediction("ham", 0.55), "visit www.prize.com")
     assert result.label == "unsure"
     assert result.reasons == [LINK]
 
 
 def test_unsure_with_no_signs_shows_no_fallback():
-    # "The wording is similar to scam texts…" isn't a sign, so it isn't shown next to Unsure.
-    result = check_with(make_prediction("smishing", 0.55), "see you at the cinema")
+    # Leaning scam but under 0.7 even when grouped: the scam fallback isn't a sign, so it isn't shown.
+    result = check_with(probs(0.35, 0.25, 0.4), "see you at the cinema")
     assert (result.label, result.reasons) == ("unsure", [])
 
 

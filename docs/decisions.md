@@ -53,6 +53,8 @@ Every significant design decision, with the reasoning behind it. Add a new entry
 | 043 | Reasons are named warning signs with a "why", not model words | Accepted |
 | 044 | Hardening: cold-start message, pinned versions, security headers, health check | Accepted |
 | 045 | Remove the unused contributions field from Prediction | Accepted |
+| 046 | Retrain with modern data: Smishtank + made-up genuine texts (model v2) | Accepted |
+| 047 | Fewer Unsure results: group spam and scam; reword Unsure as "Be careful" | Accepted |
 
 ---
 
@@ -453,3 +455,62 @@ An `origin` column marks each message, and results are reported separately for e
 **Decision:** Remove `contributions` from `Prediction`, along with the classifier code that calculated it.
 **Alternatives considered:** Keep it, in case reasons ever return to model words; keep it but document it as unused.
 **Consequences:** The Classify interface becomes cleaned text → `Prediction(label, probabilities, recognised_terms)`. Results, reasons and the API are unchanged.
+
+## 046 – Retrain with modern data: Smishtank + made-up genuine texts (model v2)
+**Status:** Accepted (23 Nov 2026).
+**Answers to the open questions (developer, 23 Nov 2026):**
+1. **Encoding:** each line of the Smishtank file is decoded as UTF-8 if it's valid, otherwise as cp1252 with replacement. 6 lines are clean UTF-8 and 470 need cp1252. 2 lines contain both, and their emoji come out garbled (accepted).
+2. **Labels:** any category **containing** "Advertisement" is `spam`, so "Job Advertisement" counts as advertising here. That gives 282 spam and 780 smishing. This replaces the draft's exact-match rule.
+3. **Licence:** where the file came from and its terms weren't stated. So the raw Smishtank file stays **out of the public repo** (it's in `.gitignore`), and `data/README.md` cites it and explains how to obtain it. The trained model file is committed as before. Tests that need the raw file are skipped when it's missing.
+4. **Split:** the original dataset's messages keep v1's original split, so its test messages stay unseen by both models. The two new sources are split 80/20, stratified by label and source, with seed 42. Results are reported per source. The original-source test messages were already scored once in Stage 3, and that's noted.
+**Context:** v1 learned from one 2022 dataset of mostly older UK and Indian texts (001, 003). The Stage 10 self-review and the Stage 11 reference set showed it misses modern scams such as "Hi mum", parcel and bank-login texts, and puts many modern genuine texts into Unsure (041). In Stage 11 no usable newer dataset was found: Smishtank had no stated data licence and a broken download link. The developer has now obtained:
+- **`data/smishtank_2024.csv`:** Timko and Rahman (2024), "Smishing Dataset I: Phishing SMS Dataset from Smishtank.com", CODASPY '24, doi 10.1145/3626232.3653282. 1,062 phishing texts with a "Message Categories" field, in a mixed encoding (mostly cp1252, plus about 20 UTF-8 emoji).
+- **`data/genuine_modern.csv`:** 150 modern genuine texts, made up by Claude and reviewed by the developer (025). They balance the new scams, so the model doesn't learn that any modern-style text is a scam.
+**Decision (draft):**
+- **Sources:** train model v2 on all three sources combined: Mishra & Soni 2022, Smishtank 2024 and the made-up genuine texts.
+- **Labels:** Smishtank rows whose category contains "Advertisement" (including "Job Advertisement") are `spam`, and every other row is `smishing` (developer's rule; see answer 2). The made-up genuine rows are all `ham`.
+- **Cleaning:** the existing cleaning, deduplication and conflict removal (029, 031), applied across all sources, with a `source` column so results can be reported per source.
+- **Evaluation:** a new 80/20 split stratified by label and source (method subject to open question 4); `C` chosen by 5-fold cross-validation on training data only; the new test set scored once. v1 and v2 are compared on that test set (per source), on both reference-set halves, and on the Unsure rate.
+- **Model files:** `model_v2.*`, with v1 kept. The app switches to v2 only after the developer reviews the comparison.
+- **Unchanged:** the model type, the warning signs and the 0.7 threshold. The threshold is re-checked by cross-validation and changed only with approval.
+- **The reference set** stays frozen and is never used for training.
+**Alternatives considered:**
+- **Keep v1:** no improvement on modern texts.
+- **Add Smishtank without genuine texts:** risks false alarms on modern genuine texts.
+- **The synthetic Mendeley dataset:** AI-written, so the model may learn its style.
+- **The Super SMS Dataset:** no download link or licence found.
+- **Character n-grams or calibration at the same time:** mixing changes would hide which one helped. The earlier experiment showed only a small gain at equal safety.
+**Consequences (expected, to confirm with results):**
+- **Better scam detection:** recall on modern scams should improve, and the model will have seen today's parcel, bank, toll and account texts.
+- **Class balance shifts:** many more scams (+804) than modern genuine texts (+150). Per-source results show whether genuine texts are flagged more often.
+- **Made-up genuine texts:** written by one author, so the model may partly learn that writing style. That's a limitation for the report.
+- **Not a pure benchmark:** the original-source test messages were already scored once in Stage 3, and the reference set's held-out half was scored in Stage 11. So v1 and v2 comparisons on them are useful but not perfectly clean, and the report should say so.
+- **Licence:** must be confirmed before the Smishtank file is committed to the public repo (open question 3).
+- **Supersedes the single-dataset scope of 001 and 003** for v2.
+
+## 047 – Fewer Unsure results: group spam and scam; reword Unsure as "Be careful"
+**Status:** Accepted (23 Nov 2026)
+**Context:** With model v2, cross-validation on its training data (5,465 messages) showed 20.7% of results Unsure at the 0.7 threshold, including 43% of Smishtank scams and 69% of modern genuine texts. The developer pointed out that users get little value from Unsure. 490 of the 1,131 Unsure results were cases where the model was sure a text was spam or a scam, but not which. The rule (005, 034) required one label to reach 0.7 on its own. Lowering the threshold to 0.6 cut Unsure to 11.2%, but nearly doubled confident misses (20 to 36).
+**Decision:**
+- **The new rule:** keep the 0.7 threshold, but ask "genuine or unwanted?" first:
+  - P(genuine) ≥ 0.7 → Looks legitimate.
+  - P(spam) ≥ 0.7 → Marketing spam.
+  - P(spam) + P(scam) ≥ 0.7 → **Likely scam**, the safer warning when it's unclear which kind of unwanted text it is. Its confidence is P(spam) + P(scam).
+  - Otherwise → Unsure.
+- **Unchanged:** the no-recognised-terms and warning-sign rules (032, 041) still apply first.
+- **Wording:** the Unsure verdict reads **"Be careful"**, and its summary reads "We can't rate this one confidently, so treat it with caution." The internal label `unsure`, the API and the colours are unchanged.
+**Alternatives considered:**
+- **Threshold 0.6:** confident misses rise from 20 to 36.
+- **Group spam and scam but show whichever is likelier:** 110 real scams would be shown as Marketing spam, whose advice says it's "not a scam".
+- **Apply the threshold only when the best guess is Legitimate:** 82 genuine texts flagged.
+- **Keep the current rule:** 1 in 5 results Unsure.
+**Consequences (cross-validation, v2):**
+- **Fewer Unsure results:** down from 20.7% to 11.7% (Smishtank 43% → 9%, modern genuine 69% → 57%), with confident misses **unchanged at 20**.
+- **More genuine texts warned about:** up from 14 to 42 (about 1%, within the ≤5% target of 010).
+- **Marketing shown as Likely scam:** up from 16 to 226, which over-warns rather than reassures (026).
+- **Modern genuine texts stay often Unsure:** that needs more genuine training data (future work).
+- **Updates to earlier decisions:** the single-label rule of 005 and 034, and the Unsure wording of 036.
+- **Reference set, finished app (v2 with this rule, against v1 with the old rule):**
+  - **Fewer "Be careful" results:** 28 of 53 down to 11.
+  - **More scams named outright:** design half 8 → 11, held-out half 5 → 12. Still no scam missed.
+  - **But 3 of the 15 hard genuine texts are now shown as Likely scam:** a new SIM, a sign-in code and an electricity bill. These account or service texts resemble Smishtank's fake account alerts. That's a known limitation for the report, and more genuine training data is the fix.

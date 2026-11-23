@@ -12,6 +12,24 @@
 
 ---
 
+`smishtank_2024.csv` (**not in the repo**)
+
+**Source:** Timko, D. and Rahman, M. L. (2024) "Smishing Dataset I: Phishing SMS Dataset from Smishtank.com", *Proceedings of the 14th ACM Conference on Data and Application Security and Privacy (CODASPY '24)*, doi: 10.1145/3626232.3653282. Community-submitted phishing texts from smishtank.com.
+
+**Licence:** no licence for the data could be found. The paper is CC BY-NC-SA 4.0, and smishtank.com/dataset returned 404 when checked (14 Nov 2026). So the raw file is kept out of the public repo (`.gitignore`, decision 046). To retrain model v2, obtain the dataset from the authors or smishtank.com and save it here as `smishtank_2024.csv`. Tests that need it are skipped when it's missing. The trained model (`models/model_v2.joblib`) is committed.
+
+**Used for model v2 (decision 046):** column `MainText`. Rows whose "Message Categories" contains "Advertisement" (including "Job Advertisement") are `spam`; every other row is `smishing`. 1,062 rows, 1,055 after removing repeats (773 smishing, 282 spam), and 976 after cleaning removed repeats across sources.
+
+**Encoding:** mostly cp1252, with about 20 UTF-8 fragments (emoji). Each line is decoded as UTF-8 if it's valid, otherwise as cp1252 (`read_mixed_encoding` in `training/data.py`). 2 lines contain both, so their emoji come out garbled.
+
+---
+
+`genuine_modern.csv`
+
+150 modern genuine texts (`ham`), **made up** for this project by Claude and reviewed by the developer, using no real personal data (decision 025). Columns `id`, `text`, `label`, `category`, `origin`. Categories: codes 25, chat 25, delivery 20, appointments 20, bank 15, service 15, school/club 15, retail 15. They balance the modern scams, so the model doesn't learn that any modern-style text is a scam. Limitation: one author's writing style. Used for model v2 only.
+
+---
+
 `reference_set.csv`
 
 A small evaluation set for Stage 11 (decision 040). It is **never used for training**. Scored with `python -m training.evaluate_reference`.

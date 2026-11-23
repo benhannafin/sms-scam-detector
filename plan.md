@@ -59,6 +59,7 @@ Not built yet (designed for later): feedback API, feedback service and store, sc
 | 10 | Self-review and fixes | Done |
 | 11 | Tuning and evaluation | Done |
 | 12 | Failure handling and hardening | Done |
+| 12b | Retrain with modern data (model v2) | In progress |
 | 13 | User testing and final fixes | Not started |
 
 ---
@@ -667,6 +668,138 @@ It runs in three steps, with a check-in between each:
 - **Live (15 Nov):** redeployed (the first attempt failed because it was run from the home folder, not the project folder). `/health` returns `{"status": "ok"}`, the security headers are present, the smoke test passes, and the developer checked a result live.
 
 **Then:** Stage 12 is done after item 3, and Stage 13 is user testing.
+
+## Stage 12b – Retrain with modern data (model v2)
+**Status:** In progress (approved 23 Nov; answers below in decision 046: line-by-line UTF-8/cp1252 decoding; "Job Advertisement" is spam too, giving 282 spam and 780 smishing; the raw Smishtank file is kept out of the repo; v1's split is kept for the original dataset)
+**Goal:** retrain the model with modern scam and genuine texts so it handles today's messages better, then compare v2 with v1 fairly before the app switches to v2 (decision 046). Placed before Stage 13 so user testing tests the shipped model. Numbered 12b so earlier decisions that refer to "Stage 13" (038) stay correct.
+
+**New data (checked 23 Nov, read-only):**
+
+| File | Rows | Labels | Notes |
+| --- | --- | --- | --- |
+| `data/smishtank_2024.csv` | 1,062 | by "Message Categories": 258 exactly "Advertisement" → `spam`; every other row → `smishing` (804, including 24 "Job Advertisement", see open question 2) | **Mixed encoding:** mostly cp1252, but about 20 UTF-8 fragments (emoji). Strict cp1252 fails on byte 0x81 (the end of a 🎁 emoji); see open question 1. Uses `MainText`. 7 repeated texts. 23 columns |
+| `data/genuine_modern.csv` | 150 | all `ham` | made up by Claude, reviewed by the developer (decision 025): codes 25, chat 25, delivery 20, appointment 20, bank 15, service 15, school/club 15, retail 15 |
+
+Neither file shares an exact text with the reference set.
+
+**In scope:**
+1. **Loaders** in `training/data.py`:
+   - `load_smishtank()` and `load_genuine_modern()` return the same `label`, `text` shape as `load_dataset()`, which is unchanged.
+   - `load_combined()` adds a `source` column (`mishra_2022`, `smishtank_2024`, `genuine_modern`).
+2. **Cleaning the combined data:** trim, `clean_text`, then remove conflicts and duplicates across all sources (decisions 029, 031). Where a cross-source repeat is removed, the copy that's kept is recorded. Reference-set messages must not appear in the combined data, and a test enforces it.
+3. **Split and train:**
+   - **The split:** stratified 80/20 by label and source, with seed 42 (method in open question 4).
+   - **Training:** `C` chosen by 5-fold cross-validation on the training portion only (0.1, 1, 10, 100, by macro F1), with the same model as v1 (word TF-IDF + logistic regression).
+   - **Scoring:** the new test set is scored **once**.
+4. **Save** as `models/model_v2.joblib`, plus `.sha256` and `_metrics.json` (with per-source metrics). The `model_v1.*` files stay. The app's `MODEL_VERSION` changes to `v2` only after the comparison below has been reviewed.
+5. **Unsure threshold:** re-check 0.7 with cross-validation, as in decision 034. Report the Unsure rate, confident misses and genuine-Unsure rate at 0.6, 0.7 and 0.8. **No change** without the developer's approval.
+6. **Reference set:** score both halves on v2 and compare with v1: scams missed, scams caught outright, genuine flagged, Unsure counts. The set stays frozen and is never trained on.
+7. **Tests:**
+   - **Updated:** tests that assume the old sizes (`test_train`'s real-data floor and anything tied to v1 sizes).
+   - **New, for the loaders:** decoding, including an emoji row and a cp1252 character; the Advertisement → spam rule; Job Advertisement handling; genuine rows are all ham; the combined data has a source column; no reference-set overlap.
+   - **App:** the example chips still give their intended results on v2 (if one doesn't, the developer chooses new wording); `load_model("v2")` loads; v1 still loads.
+   - All tests must pass.
+8. **Docs:** `data/README.md` gets both sources, citations and licence notes. Also `README.md` (model v2, the retrain command), `handover.md`, the learning log placeholder for this stage, and the interface tables if anything changes.
+
+**Report back:** a table comparing v1 and v2 on:
+- **The new test set:** recall, precision, false alarms and scam-vs-safe recall, overall and per source.
+- **The reference set:** both halves.
+- **The Unsure rate.**
+
+**Out of scope:** character n-grams or calibration (tested in the experiment; could be a separate decision); the warning signs (unchanged); user testing (Stage 13).
+**Files:** `training/data.py`, `training/train.py` (combined data, version v2, per-source metrics), `app/__init__.py` (`MODEL_VERSION = "v2"`), `models/model_v2.*`, `tests/test_data.py`, `tests/test_train.py`, `tests/test_web.py` / `test_classifier.py` if needed, `data/README.md`, `README.md`, `handover.md`, `docs/learning_log.md`, `docs/decisions.md` (046).
+
+**Open questions (need the developer's answers before building):**
+1. **Encoding:** read each line as UTF-8 if it's valid, otherwise as cp1252 (suggested). This keeps the emoji and the cp1252 characters correct. The alternative is plain cp1252 with replacement, which turns about 20 emoji into garbled text or "�".
+2. **"Job Advertisement":** your rule is "rows whose category is Advertisement are spam". Read literally (exact match), the 24 "Job Advertisement" rows are **smishing**. That's suggested, because fake job offers are a common scam type. A "contains Advertisement" reading would make them spam.
+3. **Licence:** in Stage 11, no data licence for Smishtank could be found, and its download link returned 404. The paper is CC BY-NC-SA 4.0. Where did this file come from, and under what terms? `data/README.md` and decision 046 need to state it. If the terms are unknown, committing the raw file to the public repo is a risk; options are to keep it out of the repo and document how to obtain it.
+4. **Fair comparison with v1:** v1 trained on 80% of the original dataset. A completely fresh split would put many of those same messages into the new test set, so v1 would look better than it really is on them. Suggested:
+   - keep v1's original split for the original dataset's messages, so its test messages stay unseen by both models
+   - split the two new sources 80/20, stratified by label
+   - report the original-source results separately, noting that those test messages were already scored once in Stage 3
+
+   The alternative is a fresh split of everything, with v1's results on the original source marked as not comparable.
+
+**Done when:**
+- [x] Open questions answered and decision 046 accepted
+- [x] v2 trained, the test set scored once, and the comparison reported
+- [x] Threshold re-check reported (no change without approval)
+- [x] App switched to v2 after the developer reviews the comparison
+- [ ] Tests pass; docs updated; committed; redeployed (developer chose to ship as is, 23 Nov: 3 flagged genuine account texts recorded as a known limitation in decision 047; 355 tests pass; committed; redeploy pending)
+**Results (23 Nov; v2 C = 1):**
+
+Data after combined cleaning: Mishra 5,707, Smishtank 976, genuine 150. Test set: Mishra 1,142 (v1's original test messages), Smishtank 196, genuine 30.
+
+*Model only (before the Unsure rule and warning signs), new test set:*
+
+| Source | Model | Scam-vs-safe recall | Scam recall | Scam precision | False alarms | Confident misses | Genuine Unsure | All Unsure |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| All (1,368) | v1 | 88.1% | 77.5% | 86.1% | 0.8% (8/997) | 18 | 5.9% | 17.6% |
+| All (1,368) | **v2** | **94.9%** | **85.3%** | **88.7%** | 0.9% (9/997) | **6** | 10.5% | 16.4% |
+| Mishra (1,142) | v1 | 94.9% | 88.6% | 85.7% | 0.3% (3/967) | 6 | 4.1% | 7.9% |
+| Mishra (1,142) | v2 | 94.9% | 85.2% | 86.2% | 0.5% (5/967) | 3 | 9.0% | 12.6% |
+| Smishtank (196) | v1 | 82.1% | 70.6% | 90.2% | – | 12 | – | 67.3% |
+| Smishtank (196) | **v2** | **94.9%** | **85.3%** | **93.1%** | – | **3** | – | 32.1% |
+| Genuine modern (30) | v1 | – | – | – | 16.7% (5/30) | – | 63.3% | 63.3% |
+| Genuine modern (30) | v2 | – | – | – | 13.3% (4/30) | – | 60.0% | 60.0% |
+
+*Full app on the reference set (Unsure rule and warning signs; held-out half already scored in Stage 11):*
+
+| Half | Model | Scams missed | Scams caught outright (Likely scam) | Scams Unsure | Genuine flagged | Genuine Unsure | Marketing caught |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Design | v1 | 0/14 | 8 | 6 | 0/8 | 6 | 4/5 |
+| Design | v2 | 0/14 | **9** | 5 | 0/8 | 6 | 4/5 |
+| Held-out | v1 | 0/14 | 5 | 9 | 0/7 | 5 | 4/5 |
+| Held-out | v2 | 0/14 | **9** (+1 as spam) | 4 | **1/7 (G05, a sign-in code, Likely scam 0.80)** | 3 | 4/5 |
+
+*Threshold re-check (5-fold cross-validation on v2's training data, 5,465 messages):*
+
+| Threshold | All Unsure | Confident misses | Genuine Unsure | Wrong answers caught by Unsure |
+| --- | --- | --- | --- | --- |
+| 0.6 | 11.2% | 36/1,478 | 6.4% | 206/363 |
+| **0.7 (current)** | 20.7% | 20/1,478 | 14.0% | 277/363 |
+| 0.8 | 39.5% | 7/1,478 | 33.9% | 325/363 |
+
+At 0.7, v2 shows Unsure for 69% of modern genuine and 43% of Smishtank training messages in cross-validation. v1 at 0.7 had 9.9% Unsure overall and 6.1% genuine Unsure on its own data (034). The threshold is unchanged, pending the developer.
+
+*Example chips on v2:* Parcel fee → Likely scam (0.93); Prize offer → Marketing spam (0.93); Friend running late → Looks legitimate (0.90). All as intended.
+
+**Developer's decisions (23 Nov):** switch the app to v2; reduce Unsure results with the safer grouping rule (decision 047); reword the Unsure verdict.
+
+**Finished app results (23 Nov; v2 with the decision 047 rule; 355 tests pass):**
+
+| Reference set | Scams missed | Caught outright | Scams Be careful | Genuine correct | Genuine Be careful | Genuine flagged | Marketing caught | All Be careful |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Design, before (v1, old rule) | 0/14 | 8 | 6 | 2 | 6 | 0 | 4/5 | 13/27 |
+| Design, now | 0/14 | 11 | 3 | 2 | 5 | 1 (G13 new SIM, 0.72) | 5/5 | 8/27 |
+| Held-out, before | 0/14 | 5 | 9 | 2 | 5 | 0 | 4/5 | 15/26 |
+| Held-out, now | 0/14 | 12 (+1 as spam) | 1 | 3 | 2 | 2 (G05 sign-in code, 0.88; G11 electricity bill, 0.74) | 5/5 | 3/26 |
+
+**Gains:** far fewer "Be careful" results (28 of 53 down to 11), more scams named outright, and no scam missed. **Cost:** 3 of the 15 hard genuine texts are now shown as Likely scam, against 0 before. All three are account or service texts, which look like Smishtank's fake account alerts. In cross-validation the false-alarm rate is about 1% (decision 047). The reference set's genuine texts were chosen as hard cases, so they aren't representative. Example chips: Parcel fee → Likely scam (0.98), Prize offer → Marketing spam (0.93), Friend running late → Looks legitimate (0.90).
+
+**Finishing plan (approved 23 Nov, built):**
+1. **Switch to v2:** `MODEL_VERSION = "v2"` in `app/__init__.py`.
+2. **Safer grouping rule** in `app/check_service/service.py` (decision 047), threshold still 0.7:
+   1. No recognised terms → Unsure (`no_recognised_terms`), as now.
+   2. The model's best guess is Legitimate and a result-changing warning sign is found → Unsure (`warning_signs`), as now.
+   3. P(genuine) ≥ 0.7 → **Looks legitimate** (`rated`, confidence = P(genuine)).
+   4. P(spam) ≥ 0.7 → **Marketing spam** (`rated`, confidence = P(spam)).
+   5. P(spam) + P(scam) ≥ 0.7 → **Likely scam** (`rated`, confidence = P(spam) + P(scam), "how sure it's unwanted").
+   6. Otherwise → Unsure (`low_confidence`, confidence = the top probability).
+
+   Reasons are built for the label actually shown, so a scam shown because spam and scam together reached 0.7 gets scam reasons and the scam fallback. The API's fields and status values are unchanged; only what `confidence` means for a grouped Likely scam is new, and it's documented.
+3. **Unsure wording** (`index.html` template and `docs/ui-design.md`). The internal label stays `unsure` and the purple colour stays:
+   - **Verdict:** "Unsure" → **"Be careful"**
+   - **Summary:** "We can't tell confidently what this is, so treat it with caution." → **"We can't rate this one confidently, so treat it with caution."**
+   - **Unchanged:** the "What to do" list, the status lines ("N%, too low to rate", "We found warning signs…", "We didn't recognise enough…") and the icon.
+4. **Tests:**
+   - **Check service:** tests whose made-up probabilities now fall under the new rule get new expectations.
+   - **New tests for each step:** a grouped Likely scam with its combined confidence; spam needing 0.7 on its own; ham-leaning low confidence still Unsure; no change to confident misses (a ham ≥ 0.7 result stays Legitimate).
+   - **App:** the app loads v2; the example chips give their intended results; the web test checks the new verdict and summary.
+5. **Re-measure, for the report:** cross-validation numbers for the new rule (done above), plus both reference-set halves on v2 with the full app.
+6. **Docs:** `README.md` (model v2 and how to retrain), `handover.md`, the learning log placeholder, decisions 046 and 047, and this plan.
+
+**Notes after finishing:**
 
 ## Stage 13 – User testing and final fixes
 **Goal:** people unfamiliar with the app try the finished version; record where they hesitate or misread results; fix what they find (decision 038).

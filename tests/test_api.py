@@ -13,7 +13,7 @@ SECRET = "Your secret code is 4417 from Mary"
 def scam_prediction():
     return Prediction(
         label="smishing",
-        probabilities={"ham": 0.1, "spam": 0.1, "smishing": 0.8},
+        probabilities={"ham": 0.2, "spam": 0.0, "smishing": 0.8},
         recognised_terms=2,
     )
 

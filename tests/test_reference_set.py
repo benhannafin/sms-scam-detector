@@ -57,6 +57,17 @@ def test_no_message_is_in_the_training_data(rows):
     assert overlap == []
 
 
+def test_no_message_is_in_the_combined_training_data(rows):
+    # Model v2 trains on all three sources (decision 046); the reference set must stay out.
+    from training.data import SMISHTANK_PATH, load_combined
+    from training.train import prepare_combined
+    if not SMISHTANK_PATH.exists():
+        pytest.skip("Smishtank file not present (kept out of the repo, decision 046)")
+    training_texts = set(prepare_combined(load_combined())["text"].str.strip())
+    overlap = [row["id"] for row in rows if clean_text(row["text"]).strip() in training_texts]
+    assert overlap == []
+
+
 def test_each_class_and_origin_is_split_evenly(rows):
     halves = split_halves(rows)
     groups = Counter()

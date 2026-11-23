@@ -43,8 +43,8 @@ RESULT_CONTENT = {
         ],
     ),
     "unsure": (
-        "Unsure",
-        "We can't tell confidently what this is, so treat it with caution.",
+        "Be careful",
+        "We can't rate this one confidently, so treat it with caution.",
         [
             "Treat it with caution until you are sure who sent it.",
             "Don't call the number in the message.",

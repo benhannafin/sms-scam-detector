@@ -8,7 +8,7 @@ from app.check_service import CheckService
 from app.classifier import ModelLoadError, load_model
 from app.web import web
 
-MODEL_VERSION = "v1"
+MODEL_VERSION = "v2"  # trained on modern data too (decision 046); v1 is kept for comparison
 MAX_REQUEST_BYTES = 16 * 1024
 
 # Standard browser protections on every response (decision 044). The policy allows only our own

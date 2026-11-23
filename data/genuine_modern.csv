@@ -1,0 +1,151 @@
+id,text,label,category,origin
+M001,"Your Revolut verification code is 604 118. Never share this code, not even with Revolut staff.",ham,code,made_up
+M002,AIB: Your one-time passcode is 238811. It expires in 5 minutes.,ham,code,made_up
+M003,"Bank of Ireland: Use 771 902 to approve your login on a new device. If this wasn't you, call us using the number on the back of your card.",ham,code,made_up
+M004,Your WhatsApp code: 391-847. Don't share this code with others.,ham,code,made_up
+M005,G-582014 is your Google verification code.,ham,code,made_up
+M006,Your Microsoft account security code is 4417. Only enter this code on an official Microsoft website or app.,ham,code,made_up
+M007,Your Amazon one-time password is 862230. Do not share it with anyone.,ham,code,made_up
+M008,Use 5098 to verify your phone number for Deliveroo.,ham,code,made_up
+M009,Your Vinted code is 7731. It's valid for 10 minutes.,ham,code,made_up
+M010,PTSB: 41 22 07 is your code to confirm the payment to J Walsh. We will never ask you for this code over the phone.,ham,code,made_up
+M011,Your Leap Card account code is 950214.,ham,code,made_up
+M012,Your MyGovID verification code is 318 640.,ham,code,made_up
+M013,Your Daft.ie login code is 2286.,ham,code,made_up
+M014,Your Uber code: 6614. Never share this code.,ham,code,made_up
+M015,Credit Union: your login code is 809177. Valid for 3 minutes.,ham,code,made_up
+M016,Your Instagram code is 551 093. Don't share it.,ham,code,made_up
+M017,Here's your Just Eat code: 2047,ham,code,made_up
+M018,Your Bolt verification code is 7720,ham,code,made_up
+M019,Your Apple ID code is 104 662. Do not share it with anyone.,ham,code,made_up
+M020,Your DoneDeal verification code is 6638.,ham,code,made_up
+M021,"Tesco Clubcard: your code is 3359. If you didn't request it, you can ignore this text.",ham,code,made_up
+M022,Your Ryanair verification code is 917345.,ham,code,made_up
+M023,N26: 662 480 is your code to pair this phone with your account.,ham,code,made_up
+M024,Your ESB Networks account confirmation code is 7741.,ham,code,made_up
+M025,Your Booking.com code is 184 920. It expires in 15 minutes.,ham,code,made_up
+M026,An Post: Your parcel will be delivered today. Track it at anpost.com/track,ham,delivery,made_up
+M027,An Post: We tried to deliver your parcel today but no one was home. It's now at your local Post Office and can be collected from tomorrow.,ham,delivery,made_up
+M028,"DPD: Hi Aoife, your parcel from Zara will arrive tomorrow between 11:12 and 12:12. Manage your delivery in the DPD app.",ham,delivery,made_up
+M029,DPD: Your parcel has been delivered to your safe place (back door). Photo available in the app.,ham,delivery,made_up
+M030,GLS: Your parcel is out for delivery today.,ham,delivery,made_up
+M031,Your Argos order is ready to collect from the Clonmel store. Bring your order number and ID.,ham,delivery,made_up
+M032,Your Click and Collect order is ready at Dunnes Stores Mahon Point. It will be held for 7 days.,ham,delivery,made_up
+M033,Fastway: your parcel has been delivered to the Parcel Connect point at Centra Main Street.,ham,delivery,made_up
+M034,Your Amazon package was delivered. It was handed to a resident.,ham,delivery,made_up
+M035,Your Tesco grocery delivery is on its way and will arrive between 18:00 and 19:00. Your driver today is Marek.,ham,delivery,made_up
+M036,Your SuperValu online order will be delivered tomorrow between 10:00 and 11:00.,ham,delivery,made_up
+M037,Nightline: your parcel will be delivered today. Reply STOP to opt out of delivery texts.,ham,delivery,made_up
+M038,Your Just Eat order has been accepted by the restaurant. Estimated delivery 19:40.,ham,delivery,made_up
+M039,Your driver is 5 minutes away with your Deliveroo order.,ham,delivery,made_up
+M040,Your Boots order has been shipped and should arrive within 3 working days.,ham,delivery,made_up
+M041,"Your parcel is waiting in locker 14 at the Parcel Motel, Circle K Cahir. Your collection code is in the app.",ham,delivery,made_up
+M042,"Your IKEA delivery is booked for Thursday 4 Dec, 07:00 to 21:00. We'll text you a one-hour window on the day.",ham,delivery,made_up
+M043,Your An Post parcel was left with your neighbour at No. 12.,ham,delivery,made_up
+M044,Your Harvey Norman delivery team will arrive between 9am and 1pm tomorrow.,ham,delivery,made_up
+M045,Your order from Smyths Toys is ready to collect. Please collect within 14 days.,ham,delivery,made_up
+M046,Reminder from Main Street Dental: your check-up is on Monday 1 Dec at 3:15pm. Please call us if you can't make it.,ham,appointment,made_up
+M047,"Hi Ciara, this is a reminder of your appointment at Riverside Medical Practice on Wed at 11:40.",ham,appointment,made_up
+M048,Your NCT test is booked for 12 Dec at 08:20 at the Clonmel centre. Please arrive 10 minutes early.,ham,appointment,made_up
+M049,HSE: Your appointment at the outpatients department is on 9 Jan at 10:00. Please bring this text and a list of your medication.,ham,appointment,made_up
+M050,Reminder: your haircut at Studio 4 is tomorrow at 5pm. See you then!,ham,appointment,made_up
+M051,Your physio appointment with Sinead is confirmed for Friday at 2pm.,ham,appointment,made_up
+M052,Reminder: your eye test at Specsavers is on Saturday at 11:30.,ham,appointment,made_up
+M053,"Hi, just confirming your car service at Kelly's Garage on Tuesday morning. Please drop the car in before 9.",ham,appointment,made_up
+M054,Your vet appointment for Bella is tomorrow at 4:30pm. Reply C to cancel.,ham,appointment,made_up
+M055,Reminder: parent-teacher meeting for Second Year is on Thursday from 4pm. Please book a slot on the school app.,ham,appointment,made_up
+M056,Your GP has requested a blood test. Please call the surgery to book a time that suits you.,ham,appointment,made_up
+M057,Your booking at The Old Mill restaurant for 4 people at 7:30pm tonight is confirmed. Reply 1 to confirm or 2 to cancel.,ham,appointment,made_up
+M058,"Reminder: your driving lesson with Paddy is on Sunday at 10am, pick-up from your house.",ham,appointment,made_up
+M059,Your COVID and flu vaccine appointment is on 3 Dec at 14:10 at the local pharmacy.,ham,appointment,made_up
+M060,This is a reminder that your nail appointment is today at 1pm. Running late? Give us a call.,ham,appointment,made_up
+M061,Your counselling service appointment has been moved to Thursday at 3pm. Let us know if that doesn't suit.,ham,appointment,made_up
+M062,Reminder: your dog grooming appointment is on Saturday at 9am.,ham,appointment,made_up
+M063,Your annual boiler service is due. Reply YES and we'll call you to arrange a date.,ham,appointment,made_up
+M064,Your blood donation appointment is on Monday at 6:20pm at the Clonmel clinic. Thank you!,ham,appointment,made_up
+M065,"Your swimming lesson tomorrow has moved to the small pool, same time.",ham,appointment,made_up
+M066,AIB: A payment of EUR 45.20 was made with your card ending 0417 at TESCO CLONMEL. No action needed if this was you.,ham,bank,made_up
+M067,"Your salary of EUR 1,942.10 has been paid into your account.",ham,bank,made_up
+M068,Revolut: You received EUR 15.00 from Niamh.,ham,bank,made_up
+M069,Bank of Ireland: Your account balance is below EUR 50. You can check your balance in the app.,ham,bank,made_up
+M070,Your new debit card has been posted and should arrive within 5 working days.,ham,bank,made_up
+M071,Your direct debit of EUR 32.00 to Electric Ireland will be collected on 28 Nov.,ham,bank,made_up
+M072,Credit Union: your loan repayment of EUR 120 has been received. Thank you.,ham,bank,made_up
+M073,Your credit card statement is ready to view in the app.,ham,bank,made_up
+M074,PTSB: Your standing order to Mark O'Brien for EUR 400 has been set up.,ham,bank,made_up
+M075,Revolut: Your savings vault reached its goal. Nice one!,ham,bank,made_up
+M076,Your contactless limit has been reached. Please insert your card and enter your PIN for your next payment.,ham,bank,made_up
+M077,AIB: Your card was declined at a merchant. Open the app to see the details.,ham,bank,made_up
+M078,An Post Money: your currency order is ready to collect at your local Post Office.,ham,bank,made_up
+M079,"Your mortgage repayment of EUR 1,105.00 will be taken on the 1st of the month.",ham,bank,made_up
+M080,Your refund of EUR 24.99 from Zalando has been processed and will appear in 3-5 days.,ham,bank,made_up
+M081,ESB Networks: Power will be off in your area on Thursday from 9am to 3pm for planned works.,ham,service,made_up
+M082,"Uisce Eireann: Water supply has been restored in your area. Water may be cloudy at first, run the tap until clear.",ham,service,made_up
+M083,Panda: Your green bin collection has moved to Saturday this week because of the bank holiday.,ham,service,made_up
+M084,Your Eir bill for November is ready. View it in the MyEir app.,ham,service,made_up
+M085,Vodafone: You've used 80% of your data allowance this month.,ham,service,made_up
+M086,Three: Your plan renews on 5 Dec. Your monthly charge stays the same.,ham,service,made_up
+M087,Bord Gais Energy: Your smart meter reading has been received. Thanks!,ham,service,made_up
+M088,Your broadband engineer visit is confirmed for Tuesday between 8am and 1pm.,ham,service,made_up
+M089,Clonmel Library: The book you reserved is ready to collect. We'll hold it for 7 days.,ham,service,made_up
+M090,Your gym membership renews next week. No action needed.,ham,service,made_up
+M091,Tipperary County Council: Road closure on Mary Street tomorrow 8am to 6pm for resurfacing.,ham,service,made_up
+M092,Met Eireann: Status Yellow wind warning for Tipperary from 6pm tonight.,ham,service,made_up
+M093,Your pharmacy prescription is ready to collect at Hickey's Pharmacy.,ham,service,made_up
+M094,Your car tax is due for renewal on 30 Nov. You can renew at motortax.ie.,ham,service,made_up
+M095,Your passport application has been received and is being processed.,ham,service,made_up
+M096,"U14s, match on Sunday is a 11am throw-in in Fethard. Gear bags at the club by 10.",ham,school_club,made_up
+M097,"Reminder: club lotto draw tonight at 9pm. Jackpot is EUR 6,400.",ham,school_club,made_up
+M098,School is closed tomorrow due to the weather warning. Stay safe.,ham,school_club,made_up
+M099,Reminder that the school tour money is due by Friday. Please pay through the school app.,ham,school_club,made_up
+M100,"Choir practice moved to Wednesday this week, same time in the hall.",ham,school_club,made_up
+M101,"Hi all, AGM for the residents' association is on Monday at 8pm in the community centre.",ham,school_club,made_up
+M102,The bus for the away game leaves the club at 12:30 sharp.,ham,school_club,made_up
+M103,Lecture for IS3329 tomorrow is moved to room G.04.,ham,school_club,made_up
+M104,Your exam timetable is now available on the student portal.,ham,school_club,made_up
+M105,Reminder: Mass for the Christmas carol service starts at 7pm on Sunday.,ham,school_club,made_up
+M106,"Hi, this is Tom from the tennis club, courts are booked for 6pm Thursday. Bring balls if you have them.",ham,school_club,made_up
+M107,"Fundraising walk is on Saturday, meet at the car park at 10. Wear something warm!",ham,school_club,made_up
+M108,Junior Cert results are available on the school portal from 2pm.,ham,school_club,made_up
+M109,Reminder: kids' drama class is cancelled this Saturday.,ham,school_club,made_up
+M110,"Thanks to everyone who came to the table quiz, we raised EUR 2,350 for the club!",ham,school_club,made_up
+M111,Are you home for dinner tonight?,ham,chat,made_up
+M112,"Leaving work now, be there in 20",ham,chat,made_up
+M113,Did you see the match last night? What a finish,ham,chat,made_up
+M114,"Grand so, see you at 8 outside the cinema",ham,chat,made_up
+M115,"Happy birthday! Hope you have a great day, talk later x",ham,chat,made_up
+M116,Can you pick up milk and bread on the way home?,ham,chat,made_up
+M117,"Just landed, will ring you when I'm through security",ham,chat,made_up
+M118,What time does the party start Saturday?,ham,chat,made_up
+M119,"Thanks for today, it was lovely to catch up",ham,chat,made_up
+M120,"Mam says dinner is at 6 on Sunday, can you make it?",ham,chat,made_up
+M121,"I left my keys at yours, can I grab them later?",ham,chat,made_up
+M122,"Car is fixed, it was only the battery thank god",ham,chat,made_up
+M123,"Snow is mad here, are you ok getting home?",ham,chat,made_up
+M124,Do you want to go for a walk later if the rain stops?,ham,chat,made_up
+M125,Congrats on the new job!! So delighted for you,ham,chat,made_up
+M126,"I'm outside, front door",ham,chat,made_up
+M127,Can you ring me when you get a minute? Nothing urgent,ham,chat,made_up
+M128,"Sorry missed your call, in a meeting, will call back after 4",ham,chat,made_up
+M129,Did you book the flights for the summer yet?,ham,chat,made_up
+M130,"Night night, sleep well x",ham,chat,made_up
+M131,"Bring a jacket, it's freezing out",ham,chat,made_up
+M132,"Who's driving tomorrow, me or you?",ham,chat,made_up
+M133,"The dog got out again, found him at the neighbours lol",ham,chat,made_up
+M134,"I'll be a bit late, bus didn't come",ham,chat,made_up
+M135,Get home safe!,ham,chat,made_up
+M136,Thanks for your order with Brown Thomas. We'll text you when it ships.,ham,retail,made_up
+M137,Your table at Milano is booked for Friday at 8pm. See you then.,ham,retail,made_up
+M138,Your Ryanair flight FR 1234 to Malaga is now open for check-in.,ham,retail,made_up
+M139,Irish Rail: The 17:15 Cork to Heuston service is running 10 minutes late. We apologise for the delay.,ham,retail,made_up
+M140,Bus Eireann: Route 245 is diverted today due to roadworks. Check the website for details.,ham,retail,made_up
+M141,Your Aer Lingus boarding pass is available in the app.,ham,retail,made_up
+M142,Your hotel booking at the Hotel Minella for 2 nights from 12 Dec is confirmed.,ham,retail,made_up
+M143,Your cinema tickets for Saturday 7:45pm are confirmed. Show this text at the box office.,ham,retail,made_up
+M144,Your Leap Card has been topped up with EUR 20.,ham,retail,made_up
+M145,Thanks for shopping with us. Your receipt has been emailed to you.,ham,retail,made_up
+M146,Your repair at the phone shop is ready to collect.,ham,retail,made_up
+M147,Your dry cleaning is ready for collection.,ham,retail,made_up
+M148,Your concert tickets will be available in your account 48 hours before the show.,ham,retail,made_up
+M149,Your order from Mr Price has been cancelled as requested and you will be fully refunded.,ham,retail,made_up
+M150,Your Circle K car wash code is 4471. Valid for 30 days.,ham,retail,made_up

@@ -122,7 +122,7 @@ def test_metrics_file_contains_no_message_text(made_up_data, tmp_path):
     _, metrics_path, _ = save_model(model, metrics, tmp_path)
 
     saved = metrics_path.read_text(encoding="utf-8")
-    assert json.loads(saved)["model_version"] == "v1"
+    assert json.loads(saved)["model_version"] == MODEL_VERSION
     for message in made_up_data["text"]:
         assert message not in saved
 
@@ -133,3 +133,53 @@ def test_real_data_meets_the_floor_in_cross_validation():
     metrics = compute_metrics(train["label"], cross_validate(train, c=1))
     assert metrics["scam_vs_safe_recall"] >= 0.92
     assert metrics["false_alarm_rate"] <= 0.05
+
+
+# ---------- Combined training (Stage 12b, decision 046) ----------
+
+from training.train import metrics_by_source, prepare_combined, split_combined  # noqa: E402
+
+
+def test_prepare_combined_removes_conflicts_across_sources():
+    combined = pd.DataFrame({
+        "label": ["spam", "smishing", "ham"],
+        "text": ["Win £5 now", "Win £10 now", "See you soon"],
+        "source": ["mishra_2022", "smishtank_2024", "genuine_modern"],
+    })
+    assert prepare_combined(combined)["text"].tolist() == ["see you soon"]
+
+
+def test_prepare_combined_keeps_the_first_copy_of_a_repeat():
+    combined = pd.DataFrame({
+        "label": ["smishing", "smishing"],
+        "text": ["Call 08000930705 now", "Call 08000839402 now"],
+        "source": ["mishra_2022", "smishtank_2024"],
+    })
+    assert prepare_combined(combined)[["text", "source"]].values.tolist() == [["call phonetoken now", "mishra_2022"]]
+
+
+def test_split_combined_keeps_the_original_test_messages_out_of_training():
+    rows = [(f"ham{i}", "ham", "mishra_2022") for i in range(10)]
+    rows += [(f"new scam {i}", "smishing", "smishtank_2024") for i in range(20)]
+    rows += [(f"new ham {i}", "ham", "genuine_modern") for i in range(20)]
+    prepared = pd.DataFrame(rows, columns=["text", "label", "source"])
+    held_out = {"ham1", "ham2"}
+    train, test = split_combined(prepared, held_out)
+    assert held_out <= set(test["text"]) and not held_out & set(train["text"])
+    assert set(train["text"]).isdisjoint(test["text"])
+    new_test = test[test["source"] != "mishra_2022"]
+    assert new_test["source"].value_counts().to_dict() == {"smishtank_2024": 4, "genuine_modern": 4}
+
+
+def test_metrics_by_source_handles_sources_with_one_kind_of_message():
+    test = pd.DataFrame({"label": ["smishing", "ham"], "source": ["smishtank_2024", "genuine_modern"]})
+    metrics = metrics_by_source(test, ["smishing", "spam"])
+    assert metrics["smishtank_2024"]["false_alarm_rate"] is None
+    assert metrics["genuine_modern"]["scam_vs_safe_recall"] is None
+    assert metrics["genuine_modern"]["false_alarm_rate"] == 1.0
+    assert metrics["all"]["messages"] == 2
+
+
+def test_saved_v2_model_loads_and_v1_still_loads():
+    assert isinstance(load_model("v2"), Classifier)
+    assert isinstance(load_model("v1"), Classifier)

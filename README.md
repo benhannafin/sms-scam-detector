@@ -47,6 +47,16 @@ app = create_app(classifier=MockClassifier())   # instead of create_app()
 
 `MockClassifier` has the same `classify` interface as the real model and returns a fixed answer (by default, Legitimate), so no model file is needed. The tests use it this way; see `tests/test_check_service.py` and `tests/test_api.py`.
 
+## The model
+
+The app uses **model v2** (`models/model_v2.joblib`), trained on three sources: the Mishra & Soni 2022 dataset, the Smishtank 2024 phishing texts, and 150 made-up modern genuine texts (decision 046). Model v1 is kept for comparison. To retrain:
+
+```powershell
+python -m training.train
+```
+
+This needs `data/smishtank_2024.csv`, which isn't in the repo because no data licence could be confirmed. See `data/README.md` for how to obtain it. It writes `models/model_v2.joblib`, its checksum and its metrics. `python -m training.evaluate_reference` scores the reference set's design half.
+
 ## Run the app
 
 ```powershell
