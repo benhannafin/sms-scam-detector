@@ -149,3 +149,21 @@ M147,Your dry cleaning is ready for collection.,ham,retail,made_up
 M148,Your concert tickets will be available in your account 48 hours before the show.,ham,retail,made_up
 M149,Your order from Mr Price has been cancelled as requested and you will be fully refunded.,ham,retail,made_up
 M150,Your Circle K car wash code is 4471. Valid for 30 days.,ham,retail,made_up
+M151,"Hi, this is Ballybeg Dental Clinic. A reminder that your cleaning is on Thursday at 9:15. Reply N if you need to rebook.",ham,appointment,made_up
+M152,Reminder: your appointment with Dr Walsh is tomorrow at 11:00. Reply C to cancel or call the surgery.,ham,appointment,made_up
+M153,"Hello, Clonmel Family Dentists here. Your check-up is booked for Monday 14th at 2:40pm. Text CANCEL if you can't make it.",ham,appointment,made_up
+M154,"Your appointment at Suir Valley Physio is on Wed at 6pm. Reply Y to confirm, N to cancel.",ham,appointment,made_up
+M155,"Hi John, this is a reminder from Quay Street Orthodontics about your brace check on Friday at 4:20pm.",ham,appointment,made_up
+M156,Reminder from Main Street Pharmacy: your prescription is ready for collection.,ham,appointment,made_up
+M157,"Hi, it's Mullins Opticians. Your contact lens review is on Saturday at 10:45. Reply C to cancel.",ham,appointment,made_up
+M158,This is a reminder of your hearing test at the Abbey Clinic on Tues 3rd at 12:30. Please arrive 5 mins early.,ham,appointment,made_up
+M159,Your dental hygienist appointment is on Tuesday at 8:50am. Reply STOP to stop reminders.,ham,appointment,made_up
+M160,"Hi Sarah, reminder of your appointment at Parkside GP on Thursday at 4:10pm. If you can't attend, reply C.",ham,appointment,made_up
+M161,Riverbank Chiropody: your appointment is on Friday 19th at 3pm. Call the clinic to change it.,ham,appointment,made_up
+M162,Reminder: your child's dental screening is on Monday at 10am at the health centre. Reply C to cancel.,ham,appointment,made_up
+M163,Hello from Westgate Dental. Just a reminder of your filling appointment tomorrow at 9:30. Reply YES to confirm.,ham,appointment,made_up
+M164,Your MRI appointment at the regional hospital is on 22 Jan at 07:45. Please do not eat for 4 hours beforehand.,ham,appointment,made_up
+M165,"Hi, Kilsheelan Vet Clinic here. Max is due his booster. Reply Y and we'll call to book a time.",ham,appointment,made_up
+M166,Reminder: your beautician appointment at Glow Studio is tomorrow at 2pm. Reply C to cancel.,ham,appointment,made_up
+M167,"Your Tuesday 10:30 appointment at Green Lane Surgery is confirmed. Reply C to cancel, or call us to move it.",ham,appointment,made_up
+M168,"Hi, this is a reminder from Bridge Street Dental. Your 6-month check is due. Call us to book.",ham,appointment,made_up

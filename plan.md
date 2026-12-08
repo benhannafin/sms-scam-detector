@@ -802,6 +802,7 @@ At 0.7, v2 shows Unsure for 69% of modern genuine and 43% of Smishtank training 
 **Notes after finishing:**
 
 ## Stage 13 – User testing and final fixes
+**Status:** In progress (8 Dec: user testing done, see `docs/user-testing.md`; fix 1 of 3 built: model v3)
 **Goal:** people unfamiliar with the app try the finished version; record where they hesitate or misread results; fix what they find (decision 038).
 **Carried over from the Stage 10 discussion (13 Nov 2026), to confirm when planning:**
 - **Participants:** about 5, including at least one older or less tech-confident person.
@@ -812,3 +813,17 @@ At 0.7, v2 shows Unsure for 69% of modern genuine and 43% of Smishtank training 
 - **Severity:** critical and serious problems get fixed; minor ones are logged.
 - **Rate limit:** people on one network share 20 checks an hour, so space sessions out or use mobile data.
 - **Timing:** leave a few days after the sessions for fixes before the deadline.
+
+**Fixes chosen after user testing (developer, 8 Dec; details in `docs/user-testing.md`):**
+1. **Dentist false alarm (HIGH):** add 18 genuine appointment texts (M151–M168) and retrain as model v3; keep v1 and v2 (decision 048). **Built.**
+2. **Family-style "new number" texts:** extra advice, since "contact the organisation" doesn't fit a text claiming to be family. Not started.
+3. **STOP replies:** explain that replying STOP is normally free. Not started.
+
+Not changing: the low-confidence "54%" wording (for now); "Hi Mam" texts stay Be careful, with no rule to make them Likely scam.
+
+**Fix 1 – files:** `data/genuine_modern.csv`, `training/train.py` and `app/__init__.py` (`MODEL_VERSION = "v3"`), `models/model_v3.*`, `tests/test_data.py` (168 texts), `tests/test_check_service.py` (v3 fixture), `tests/test_train.py` (v3 loads; v1 and v2 still load), `data/README.md`, `README.md`, `docs/decisions.md` (048).
+**Fix 1 – results:** C = 10 (v2: 1). Cross-validation: scams caught 94.0% → 94.5%, false alarms 2.1% → 1.5%. Riverside Dental 72% Likely scam → 80% Looks legitimate; Lakeview Dental 71% Likely scam → 73% Looks legitimate; HSE booking scam 93% and An Post scam 99% Likely scam. Reference design half: genuine correct 2 → 5 of 8, no false alarms (was 1), no scams missed. 355 tests pass.
+**Fix 1 – done when:**
+- [x] Texts added, v3 trained, tests updated, `pytest` passes (355)
+- [x] Developer reviews the results (8 Dec: "all good")
+- [ ] Committed and redeployed

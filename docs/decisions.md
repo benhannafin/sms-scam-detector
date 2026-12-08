@@ -514,3 +514,20 @@ An `origin` column marks each message, and results are reported separately for e
   - **Fewer "Be careful" results:** 28 of 53 down to 11.
   - **More scams named outright:** design half 8 → 11, held-out half 5 → 12. Still no scam missed.
   - **But 3 of the 15 hard genuine texts are now shown as Likely scam:** a new SIM, a sign-in code and an electricity bill. These account or service texts resemble Smishtank's fake account alerts. That's a known limitation for the report, and more genuine training data is the fix.
+
+## 048 – 18 more genuine appointment texts; retrain as model v3
+**Status:** Accepted (8 Dec 2026)
+**Context:** In user testing (`docs/user-testing.md`), a genuine dentist reminder ("Hi, this is Riverside Dental. Just a reminder of your check-up on Tuesday at 10:30. Reply C to cancel.") was rated Likely scam at 72% by model v2, with only the fallback reason "The wording is similar to scam texts the model learned from." All 5 participants noticed it, rated it lowest for clarity (2.6/5) and reasons (1.2/5), and said a false alarm like this would destroy their trust. It was the only HIGH finding.
+**Decision:**
+- **More data:** add 18 made-up genuine appointment texts (dentists, GPs, physio, opticians, pharmacy, vet, beautician and similar) to `data/genuine_modern.csv` as M151–M168, label `ham`, category `appointment`, origin `made_up`. Appointments go from 20 to 38 of 168 genuine texts.
+- **New model:** retrain as **model v3** with the same pipeline and splits as v2 (046). The app uses v3; v1 and v2 stay in `models/` for comparison.
+**Alternatives considered:**
+- **A rule for appointment texts** (for example, "reminder" plus a time means Legitimate): rejected, because the developer wants results to come from the ML model. A rule would also be easy for scammers to copy.
+- **Ship as is and record a known limitation:** rejected, because users said it would destroy their trust.
+**Consequences:**
+- **Chosen C changed from 1 to 10** (cross-validated macro F1 0.8632 at C=10, against 0.8585 at C=1). A higher C means less regularisation, so probabilities are more extreme: fewer Unsure results, but confident mistakes are possible too.
+- **Cross-validation (training data, so not an exact like-for-like, because v3 has 15 more training texts):** scams caught 94.0% → 94.5%; false alarms on genuine texts 2.1% → 1.5%.
+- **The two test dentist texts:** Riverside Dental 72% Likely scam → 80% Looks legitimate; Lakeview Dental 71% Likely scam → 73% Looks legitimate. Two appointment-style scams (fake HSE booking link, An Post customs fee) are still Likely scam, at higher confidence (93%, 99%).
+- **Reference set, design half (v2 → v3):** genuine texts correct 2 → 5 of 8, Be careful 5 → 3, Likely scam false alarms 1 → 0 (the new SIM text). Scams and marketing unchanged: none missed. The held-out half wasn't scored.
+- **The improvement is probably flattering:** the same author wrote the new training texts and the test messages, so they share wording ("Reply C to cancel", "Just a reminder of your..."). Real appointment texts from other senders may still be flagged.
+- **Splits:** adding rows changes which modern texts land in the test set, so v2's and v3's test scores on the new sources aren't on identical messages. Mishra's test set is unchanged (046).

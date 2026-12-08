@@ -147,7 +147,7 @@ def test_genuine_modern_texts_are_all_ham():
     data = load_genuine_modern()
     assert list(data.columns) == ["label", "text"]
     assert set(data["label"]) == {"ham"}
-    assert len(data) == 150
+    assert len(data) == 168
 
 
 def test_genuine_modern_refuses_a_non_ham_label(tmp_path):
@@ -177,5 +177,5 @@ def test_combined_has_every_source_in_order():
     assert list(combined.columns) == ["label", "text", "source"]
     assert combined["source"].drop_duplicates().tolist() == ["mishra_2022", "smishtank_2024", "genuine_modern"]
     assert combined["source"].value_counts().to_dict() == {
-        "mishra_2022": 5797, "smishtank_2024": 1055, "genuine_modern": 150,
+        "mishra_2022": 5797, "smishtank_2024": 1055, "genuine_modern": 168,
     }

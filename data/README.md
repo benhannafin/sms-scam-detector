@@ -26,7 +26,7 @@
 
 `genuine_modern.csv`
 
-150 modern genuine texts (`ham`), **made up** for this project by Claude and reviewed by the developer, using no real personal data (decision 025). Columns `id`, `text`, `label`, `category`, `origin`. Categories: codes 25, chat 25, delivery 20, appointments 20, bank 15, service 15, school/club 15, retail 15. They balance the modern scams, so the model doesn't learn that any modern-style text is a scam. Limitation: one author's writing style. Used for model v2 only.
+168 modern genuine texts (`ham`), **made up** for this project, using no real personal data (decision 025). Columns `id`, `text`, `label`, `category`, `origin`. Categories: codes 25, chat 25, delivery 20, appointments 38, bank 15, service 15, school/club 15, retail 15. They balance the modern scams, so the model doesn't learn that any modern-style text is a scam. M001–M150 were made up by Claude and reviewed by the developer, and are used for models v2 and v3. M151–M168 are 18 extra appointment texts supplied by the developer after user testing (decision 048), used for model v3 only. Limitation: few authors' writing styles.
 
 ---
 

@@ -1,6 +1,6 @@
 """Train, evaluate and save the model (rules in decisions 023, 031 and 046).
 
-Run with: python -m training.train   (trains model v2 on all three sources)
+Run with: python -m training.train   (trains model v3 on all three sources)
 """
 import hashlib
 import json
@@ -19,7 +19,7 @@ from app.preprocessor import clean_text
 from training.data import SOURCES, load_combined, load_dataset, remove_conflicts_and_duplicates
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
-MODEL_VERSION = "v2"
+MODEL_VERSION = "v3"
 ORIGINAL_SOURCE = "mishra_2022"
 SEED = 42
 C_VALUES = [0.1, 1, 10, 100]

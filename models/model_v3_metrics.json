@@ -1,0 +1,290 @@
+{
+  "model_version": "v3",
+  "scikit_learn_version": "1.9.1",
+  "messages": {
+    "loaded": {
+      "mishra_2022": 5797,
+      "smishtank_2024": 1055,
+      "genuine_modern": 168
+    },
+    "after_cleaning": {
+      "mishra_2022": 5707,
+      "smishtank_2024": 976,
+      "genuine_modern": 168
+    },
+    "train": {
+      "mishra_2022": 4565,
+      "smishtank_2024": 780,
+      "genuine_modern": 135
+    },
+    "test": {
+      "mishra_2022": 1142,
+      "smishtank_2024": 196,
+      "genuine_modern": 33
+    }
+  },
+  "c": 10,
+  "cross_validation_macro_f1_by_c": {
+    "0.1": 0.8366432984410513,
+    "1": 0.8585445491317728,
+    "10": 0.8632394534331486,
+    "100": 0.860936488587717
+  },
+  "cross_validation": {
+    "messages": 5480,
+    "scam_vs_safe_recall": 0.9451962110960758,
+    "false_alarm_rate": 0.014492753623188406,
+    "macro_f1": 0.8632394534331486,
+    "accuracy": 0.9379562043795621,
+    "per_class": {
+      "ham": {
+        "precision": 0.9798757763975156,
+        "recall": 0.9855072463768116,
+        "f1-score": 0.9826834433785973,
+        "support": 4002.0
+      },
+      "spam": {
+        "precision": 0.7690875232774674,
+        "recall": 0.7441441441441441,
+        "f1-score": 0.7564102564102564,
+        "support": 555.0
+      },
+      "smishing": {
+        "precision": 0.8529411764705882,
+        "recall": 0.8483206933911159,
+        "f1-score": 0.850624660510592,
+        "support": 923.0
+      }
+    },
+    "confusion_matrix": {
+      "labels": [
+        "ham",
+        "spam",
+        "smishing"
+      ],
+      "rows_true_columns_predicted": [
+        [
+          3944,
+          21,
+          37
+        ],
+        [
+          44,
+          413,
+          98
+        ],
+        [
+          37,
+          103,
+          783
+        ]
+      ]
+    }
+  },
+  "test": {
+    "all": {
+      "messages": 1371,
+      "scam_vs_safe_recall": 0.9514824797843666,
+      "false_alarm_rate": 0.008,
+      "macro_f1": 0.8864978529620865,
+      "accuracy": 0.949671772428884,
+      "per_class": {
+        "ham": {
+          "precision": 0.9821782178217822,
+          "recall": 0.992,
+          "f1-score": 0.9870646766169154,
+          "support": 1000.0
+        },
+        "spam": {
+          "precision": 0.8294573643410853,
+          "recall": 0.7642857142857142,
+          "f1-score": 0.7955390334572491,
+          "support": 140.0
+        },
+        "smishing": {
+          "precision": 0.875,
+          "recall": 0.8787878787878788,
+          "f1-score": 0.8768898488120951,
+          "support": 231.0
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "ham",
+          "spam",
+          "smishing"
+        ],
+        "rows_true_columns_predicted": [
+          [
+            992,
+            2,
+            6
+          ],
+          [
+            10,
+            107,
+            23
+          ],
+          [
+            8,
+            20,
+            203
+          ]
+        ]
+      }
+    },
+    "genuine_modern": {
+      "messages": 33,
+      "scam_vs_safe_recall": null,
+      "false_alarm_rate": 0.09090909090909091,
+      "macro_f1": 0.31746031746031744,
+      "accuracy": 0.9090909090909091,
+      "per_class": {
+        "ham": {
+          "precision": 1.0,
+          "recall": 0.9090909090909091,
+          "f1-score": 0.9523809523809523,
+          "support": 33.0
+        },
+        "spam": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "smishing": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "ham",
+          "spam",
+          "smishing"
+        ],
+        "rows_true_columns_predicted": [
+          [
+            30,
+            0,
+            3
+          ],
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0
+          ]
+        ]
+      }
+    },
+    "mishra_2022": {
+      "messages": 1142,
+      "scam_vs_safe_recall": 0.9428571428571428,
+      "false_alarm_rate": 0.005170630816959669,
+      "macro_f1": 0.8785661323567461,
+      "accuracy": 0.9667250437828371,
+      "per_class": {
+        "ham": {
+          "precision": 0.9897119341563786,
+          "recall": 0.9948293691830403,
+          "f1-score": 0.9922640536358948,
+          "support": 967.0
+        },
+        "spam": {
+          "precision": 0.8333333333333334,
+          "recall": 0.7471264367816092,
+          "f1-score": 0.7878787878787878,
+          "support": 87.0
+        },
+        "smishing": {
+          "precision": 0.8369565217391305,
+          "recall": 0.875,
+          "f1-score": 0.8555555555555555,
+          "support": 88.0
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "ham",
+          "spam",
+          "smishing"
+        ],
+        "rows_true_columns_predicted": [
+          [
+            962,
+            2,
+            3
+          ],
+          [
+            10,
+            65,
+            12
+          ],
+          [
+            0,
+            11,
+            77
+          ]
+        ]
+      }
+    },
+    "smishtank_2024": {
+      "messages": 196,
+      "scam_vs_safe_recall": 0.9591836734693877,
+      "false_alarm_rate": null,
+      "macro_f1": 0.5692307692307693,
+      "accuracy": 0.8571428571428571,
+      "per_class": {
+        "ham": {
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1-score": 0.0,
+          "support": 0.0
+        },
+        "spam": {
+          "precision": 0.8235294117647058,
+          "recall": 0.7924528301886793,
+          "f1-score": 0.8076923076923077,
+          "support": 53.0
+        },
+        "smishing": {
+          "precision": 0.9197080291970803,
+          "recall": 0.8811188811188811,
+          "f1-score": 0.9,
+          "support": 143.0
+        }
+      },
+      "confusion_matrix": {
+        "labels": [
+          "ham",
+          "spam",
+          "smishing"
+        ],
+        "rows_true_columns_predicted": [
+          [
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            42,
+            11
+          ],
+          [
+            8,
+            9,
+            126
+          ]
+        ]
+      }
+    }
+  }
+}

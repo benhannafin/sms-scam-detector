@@ -21,7 +21,7 @@ def check_with(prediction, message="anything"):
 
 @pytest.fixture(scope="module")
 def real_service():
-    return CheckService(load_model("v2"))
+    return CheckService(load_model("v3"))
 
 
 def probs(ham, spam, smishing, top=None, recognised_terms=3):

@@ -180,6 +180,7 @@ def test_metrics_by_source_handles_sources_with_one_kind_of_message():
     assert metrics["all"]["messages"] == 2
 
 
-def test_saved_v2_model_loads_and_v1_still_loads():
+def test_saved_v3_model_loads_and_v1_and_v2_still_load():
+    assert isinstance(load_model("v3"), Classifier)
     assert isinstance(load_model("v2"), Classifier)
     assert isinstance(load_model("v1"), Classifier)
