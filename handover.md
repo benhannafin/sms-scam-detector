@@ -2,7 +2,7 @@
 
 **Read this first.** This file lets any AI assistant (or person) pick up the project with no prior context. It's updated at the end of every working session. For full detail, it points to the other files in this repo.
 
-**Last updated:** 8 Dec 2026 · **Current stage:** 13 – User testing and final fixes (done; redeploy by the developer pending). All planned stages are done.
+**Last updated:** 8 Dec 2026 · **Current stage:** 13 – User testing and final fixes (done and live). All planned stages are done.
 
 ---
 
@@ -110,12 +110,12 @@ pytest
 | 11 | Tuning and evaluation | Done (reference set; warning signs in `app/signals`; 0 missed scams on both halves; decisions 040, 041; live) |
 | 12 | Failure handling and hardening | Done (no highlights 042; warning-sign reasons 043; cold start, pins, security headers, `/health` 044; 335 tests; live) |
 | 12b | Retrain with modern data (model v2) | Done and live (v2 on 3 sources, decision 046; "Be careful" grouping rule, 047; 355 tests; 3 hard genuine account texts flagged, a known limitation) |
-| 13 | User testing and final fixes (moved last, decision 038) | Done (user testing in `docs/user-testing.md`; model v3, family advice, STOP wording, decisions 048–050; 364 tests; committed, **not yet deployed**) |
+| 13 | User testing and final fixes (moved last, decision 038) | Done (user testing in `docs/user-testing.md`; model v3, family advice, STOP wording, decisions 048–050; 364 tests; committed and live 8 Dec) |
 
 ## 8. Next action
 
-**Stage 13 is done and committed, but not deployed.** The live site still runs model v2 without fixes 2 and 3.
-- **The developer redeploys** (see "Deploy to Azure" in `README.md`, run from the project folder), then checks live: the Riverside Dental reminder should be Looks legitimate (about 80%); "Hi Mam … new number" should show Be careful with the family advice first in "What to do"; the Marketing spam advice should mention that replying STOP is normally free.
+**Stage 13 is done and live** (deployed 8 Dec from `4caee7b`; Claude ran the deploy at the developer's request). Live checks passed: `/health` ok; smoke test passed; Riverside Dental Looks legitimate 80%; "Hi Mam" Be careful with signs `new_number`, `money_request`, `payment`; Tesco voucher Marketing spam 99%; the STOP line, family advice and new script are served. The developer may still want to look at it in a phone browser.
+- **What's left:** nothing planned. Optional: score v3 on the reference set's held-out half; the open questions in section 9.
 - **Learning log:** the Stage 12b and 13 entries in `docs/learning_log.md` are for the developer.
 - **User testing:** results, findings and decisions in `docs/user-testing.md`. The developer chose not to change the "54%, too low to rate" wording, and not to make "Hi Mam" texts Likely scam (results should come from the model).
 - **Final checks (8 Dec, local, v3):** "Hi Mam" Be careful (warning signs); Tesco voucher Marketing spam 99%; Riverside Dental Looks legitimate 80%; "Your refund is ready" Be careful 60%. Details in Stage 13's notes in `plan.md`.
@@ -139,7 +139,7 @@ Newest first. One entry per session: what was done, what was decided, what's nex
 
 | Date | Summary |
 | --- | --- |
-| 8 Dec 2026 | Stage 13 done. User testing written up (`docs/user-testing.md`: 5 people, SUS average 75; the HIGH finding was a genuine dentist reminder rated Likely scam). Three fixes: model v3 with 18 more appointment texts (048); reasons now name their sign and "new number" texts get family advice (049, interface change); Marketing spam advice says replying STOP is normally free (050). Nothing got worse on the reference design half. 364 tests pass. Committed; the developer redeploys. |
+| 8 Dec 2026 | Stage 13 done. User testing written up (`docs/user-testing.md`: 5 people, SUS average 75; the HIGH finding was a genuine dentist reminder rated Likely scam). Three fixes: model v3 with 18 more appointment texts (048); reasons now name their sign and "new number" texts get family advice (049, interface change); Marketing spam advice says replying STOP is normally free (050). Nothing got worse on the reference design half. 364 tests pass. Committed, pushed and deployed (checked live). |
 | 23 Nov 2026 | Deliverable 2 tidy-up (unused `contributions` removed, decision 045; README). Stage 12b built: model v2 trained on Mishra + Smishtank 2024 + 150 made-up genuine texts (046); v1's split kept for a fair comparison. Scams missed on the new test set: 18 → 6 confident misses. New "Be careful" grouping rule (047) cuts uncertain results by about half with no extra misses, but flags 3 hard genuine account texts on the reference set. Not yet committed. |
 | 15 Nov 2026 | Stage 12 done and live: highlights removed (042); reasons are now 11 named warning signs with a "why" (043); cold-start message, pinned versions, security headers, `/health` and edge-case tests (044). 335 tests pass. Next: plan Stage 13 (user testing). |
 | 14 Nov 2026 | Stage 11 done: reference set of 53 messages (8 real Irish scam texts); unknown-sender assumption and three warning signs in `app/signals` fixed the "Hi mum" problem, with 0 missed scams on both halves (decisions 040, 041). |

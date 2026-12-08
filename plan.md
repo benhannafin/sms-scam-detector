@@ -60,7 +60,7 @@ Not built yet (designed for later): feedback API, feedback service and store, sc
 | 11 | Tuning and evaluation | Done |
 | 12 | Failure handling and hardening | Done |
 | 12b | Retrain with modern data (model v2) | Done |
-| 13 | User testing and final fixes | Done (redeploy by the developer pending) |
+| 13 | User testing and final fixes | Done (live) |
 
 ---
 
@@ -802,7 +802,7 @@ At 0.7, v2 shows Unsure for 69% of modern genuine and 43% of Smishtank training 
 **Notes after finishing:**
 
 ## Stage 13 – User testing and final fixes
-**Status:** Done (8 Dec: user testing done, see `docs/user-testing.md`; 3 fixes built and committed: model v3, family advice, STOP wording; decisions 048–050; 364 tests pass. The developer redeploys)
+**Status:** Done (8 Dec: user testing done, see `docs/user-testing.md`; 3 fixes built and committed: model v3, family advice, STOP wording; decisions 048–050; 364 tests pass; deployed and checked live 8 Dec)
 **Goal:** people unfamiliar with the app try the finished version; record where they hesitate or misread results; fix what they find (decision 038).
 **Carried over from the Stage 10 discussion (13 Nov 2026), to confirm when planning:**
 - **Participants:** about 5, including at least one older or less tech-confident person.
@@ -846,7 +846,7 @@ Not changing: the low-confidence "54%" wording (for now); "Hi Mam" texts stay Be
 - [x] Chosen fixes built and tested; `pytest` passes (364)
 - [x] Final checks run (below)
 - [x] Committed
-- [ ] Redeployed and checked live (the developer)
+- [x] Redeployed and checked live (8 Dec: deployed and checked live by Claude at the developer's request: `/health` ok, smoke test passed, the three messages gave the expected results, and the STOP line, family advice and new script are served)
 - [ ] `docs/learning_log.md` entry (the developer)
 
 **Notes after finishing (8 Dec):**
