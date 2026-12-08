@@ -1,7 +1,7 @@
 # CLAUDE.md – instructions for Claude Code
 
 ## The project
-SMS Scam Detector: a Flask web app where a user pastes a text message and gets **Legitimate**, **Marketing spam** or **Likely scam**, with a confidence level and the reasons. Low-confidence results show **Unsure**. The app never says a message is "safe" and never stores messages.
+SMS Scam Detector: a Flask web app where a user pastes a text message and gets **Looks legitimate**, **Marketing spam** or **Likely scam**, with a confidence level and the reasons. When it can't rate a message confidently, it shows **Be careful** (API label `unsure`, decision 047). The app never says a message is "safe" and never stores messages.
 
 At the start of every session, read `handover.md` first (current state and next action), then `plan.md` (stages) and `docs/decisions.md` (design decisions and reasoning).
 
@@ -28,14 +28,14 @@ One Flask app. One package per component. Packages talk **only through their int
 | --- | --- | --- |
 | `app/web` | Presentation: check, result and problem-with-input pages | Calls the API |
 | `app/api` | REST API, input validation, rate limiting | `POST /api/check`: `{message}` → `{label, confidence, status, reasons}`; each reason is `{sign, term, text}`, with `sign` null for a fallback (decision 049) |
-| `app/check_service` | Runs a check; applies the Unsure rules and warning signs | Check a message: text → check result |
+| `app/check_service` | Runs a check; applies the Be careful rules and warning signs | Check a message: text → check result |
 | `app/preprocessor` | Cleans text | Clean the text: raw text → cleaned text |
 | `app/classifier` | ML model (+ a mock with the same interface) | Classify: cleaned text → label + probability per class + recognised-term count; Load model: version → model |
 | `app/explainer` | Reasons behind a result | Explain: cleaned text + prediction → up to 3 reasons, each a warning sign with why it matters, or a fallback (decision 043) |
 | `app/signals` | Hand-written warning signs (decisions 041, 043) | Find signs: cleaned text → list of signs (11 kinds; only new number, card or code and money request can change a result) |
 | `training/` | Offline: trains, evaluates and saves the model | Writes `models/` |
 
-Labels: `ham` (shown as Legitimate), `spam` (Marketing spam), `smishing` (Likely scam).
+Labels: `ham` (shown as Looks legitimate), `spam` (Marketing spam), `smishing` (Likely scam), and `unsure` (Be careful) when the check service can't rate a message confidently.
 Preprocessor tokens: `urltoken`, `phonetoken`, `moneytoken`.
 
 ## Rules

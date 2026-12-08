@@ -8,7 +8,7 @@
 
 ## 1. The project in brief
 
-**SMS Scam Detector** is a Flask web app. A user pastes a text message and gets one of three results – **Legitimate**, **Marketing spam** or **Likely scam** – with a confidence level and the reasons (highlighted words and signals). If the model isn't confident enough, it shows **Unsure**. It never says a message is "safe", never stores messages, and always reminds the user to verify with the organisation directly.
+**SMS Scam Detector** is a Flask web app. A user pastes a text message and gets one of three results – **Looks legitimate**, **Marketing spam** or **Likely scam** – with a confidence level and the reasons (named warning signs, each with why it matters). If the model isn't confident enough, it shows **Be careful** (API label `unsure`, decision 047). It never says a message is "safe", never stores messages, and always reminds the user to verify with the organisation directly.
 
 - **ML approach:** TF-IDF text features + class-weighted logistic regression, trained on one public dataset.
 - **Architecture:** layered modular monolith – one Flask app, one package per component, packages talk only through defined interfaces.
@@ -44,7 +44,7 @@
 | --- | --- | --- |
 | `app/web` | Check, result and problem-with-input pages | Calls the API |
 | `app/api` | REST API, input validation, rate limiting | `POST /api/check`: `{message}` → `{label, confidence, status, reasons}`; each reason is `{sign, term, text}` (decision 049) |
-| `app/check_service` | Runs a check, applies the Unsure rule | Check a message: text → check result |
+| `app/check_service` | Runs a check, applies the Be careful rules | Check a message: text → check result |
 | `app/preprocessor` | Cleans text | Clean the text: raw text → cleaned text |
 | `app/classifier` | ML model + a mock with the same interface | Classify: cleaned text → label + class probabilities + recognised-term count; Load model: version → model |
 | `app/explainer` | Reasons behind a result | Explain: cleaned text + prediction → up to 3 reasons, each a warning sign with why it matters, or a fallback (decision 043) |
@@ -126,7 +126,7 @@ The live site is `https://sms-scam-detector-ie.azurewebsites.net`; it sleeps aft
 
 ## 9. Open questions and pending decisions
 
-- **Known limitations, recorded in decision 041:** many results are Unsure (most genuine texts in the reference set); mostly-unrecognised text; link-only parcel scams; short codes and numbers glued to words; calibration; the 94.9% test score, just under the 95% target.
+- **Known limitations, recorded in decision 041:** many results are Be careful (most genuine texts in the reference set); mostly-unrecognised text; link-only parcel scams; short codes and numbers glued to words; calibration; the 94.9% test score, just under the 95% target.
 - **"Proposed" entries in `docs/decisions.md`** (017, 018, 024) – suggested details the developer hasn't confirmed: Azure Blob/SQL storage, Application Insights, reference-set check after retraining.
 - **Decision 028 (Open)** – user feedback labels may be unreliable because users often don't know the truth. Suggested: ask "How do you know?" and retrain mainly on verified public-warning examples.
 - **Optional later experiment** – compare against a fine-tuned DistilBERT model.
@@ -143,12 +143,12 @@ Newest first. One entry per session: what was done, what was decided, what's nex
 | 23 Nov 2026 | Deliverable 2 tidy-up (unused `contributions` removed, decision 045; README). Stage 12b built: model v2 trained on Mishra + Smishtank 2024 + 150 made-up genuine texts (046); v1's split kept for a fair comparison. Scams missed on the new test set: 18 → 6 confident misses. New "Be careful" grouping rule (047) cuts uncertain results by about half with no extra misses, but flags 3 hard genuine account texts on the reference set. Not yet committed. |
 | 15 Nov 2026 | Stage 12 done and live: highlights removed (042); reasons are now 11 named warning signs with a "why" (043); cold-start message, pinned versions, security headers, `/health` and edge-case tests (044). 335 tests pass. Next: plan Stage 13 (user testing). |
 | 14 Nov 2026 | Stage 11 done: reference set of 53 messages (8 real Irish scam texts); unknown-sender assumption and three warning signs in `app/signals` fixed the "Hi mum" problem, with 0 missed scams on both halves (decisions 040, 041). |
-| 14 Nov 2026 | Stage 10 done: UI restyled to an intense, synth-inspired neumorphic look after the developer approved a prototype (decision 039), and redeployed. Stage order changed: self-review now, user testing moved to a new Stage 13 (decision 038). The developer's self-review found no usability problems, but the model's reasons are weak and it misses requests for money ("Hi mum" scam at 91% legitimate). Next: plan Stage 11 around that. |
+| 14 Nov 2026 | Stage 10 done: UI restyled to an intense, synth-inspired neumorphic look after the developer approved a prototype (decision 039), and redeployed. Stage order changed: self-review now, user testing moved to a new Stage 13 (decision 038). The developer's self-review found no usability problems, but the model's reasons are weak and it misses requests for money ("Hi mum" scam at 91% Looks legitimate). Next: plan Stage 11 around that. |
 | 13 Nov 2026 | Stage 9 done: deployed to Azure App Service at `sms-scam-detector-ie.azurewebsites.net` (`sms-scam-detector` was taken). Azure for Students only allowed five regions and France Central had no free quota, so it runs on free F1 in Belgium Central (decision 037). Live smoke test passed, including the rate limit, and the log stream showed no message text. Next: plan Stage 10. |
 | 7 Nov 2026 | Stage 8 done: web UI built from `docs/ui-design.md` (decision 036, with clarifications where the spec didn't fit the API). Screenshots of 10 states at 1280px and 390px matched the spec with no sideways scrolling; developer's hand checks all good. Link-only parcel scams came out Unsure – added to Stage 11. Next: plan Stage 9. |
 | 6 Nov 2026 | Stage 7 done: `POST /api/check` built with an app factory, 1,000-character limit, 20 checks per hour per IP, one error shape, and 503 if the model fails to load (decision 035). Checked over HTTP that the server log never contains message text. `ProxyFix` noted for Stage 9. Next: plan Stage 8. |
 | 6 Nov 2026 | Stage 6 done: check service built. `status` defined as `rated`, `low_confidence` or `no_recognised_terms`; Unsure threshold placeholder 0.7; Unsure never shows "No common scam signs found" (decision 034). Stage 11's carried-over list added to `plan.md`. Next: plan Stage 7. |
-| 6 Nov 2026 | Stage 5 done: explainer built. Legitimate results show only signs to be careful of, or "No common scam signs found", after the "Hi mum" scam came out as ham because of `my` and `me`. Terms under 0.15 are dropped. Reasons may quote message words containing "safe" (decision 033). Next: plan Stage 6. |
+| 6 Nov 2026 | Stage 5 done: explainer built. Looks legitimate results show only signs to be careful of, or "No common scam signs found", after the "Hi mum" scam came out as ham because of `my` and `me`. Terms under 0.15 are dropped. Reasons may quote message words containing "safe" (decision 033). Next: plan Stage 6. |
 | 5 Nov 2026 | Stage 4 done: classifier and mock built. Added a recognised-term count, because text with no known words came out as 83% ham, and a model checksum, because some damaged files load normally (decision 032). So far the developer has asked Claude to draft each learning log entry. Next: plan Stage 5. |
 | 5 Nov 2026 | Stage 3 done: model v1 trained on 5,707 messages after removing repeats created by cleaning (decisions 023, 031). Test set used once: 94.9% scam-vs-safe recall, just under the target, and 0.3% false alarms. scikit-learn pinned to 1.9.1. Next: plan Stage 4. |
 | 5 Nov 2026 | Stage 2 done: `clean_text()` built and tested. HTML-style codes appeared only in ham, so they are now removed to stop the model using them as a shortcut (decision 030). Next: plan Stage 3. |

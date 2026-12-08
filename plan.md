@@ -4,7 +4,7 @@
 
 ## What we're building
 
-A web app where someone pastes a text message and gets back **Legitimate**, **Marketing spam** or **Likely scam**, with a confidence level and the reasons. Low-confidence results show **Unsure**. The app never says a message is "safe" and never stores messages.
+A web app where someone pastes a text message and gets back **Looks legitimate**, **Marketing spam** or **Likely scam**, with a confidence level and the reasons. When it can't rate a message confidently, it shows **Be careful** (API label `unsure`, decision 047). The app never says a message is "safe" and never stores messages.
 
 ## Architecture
 
@@ -13,8 +13,8 @@ Layered modular monolith: one Flask app, one module per component, modules talk 
 | Layer | Module | Interface (in → out) |
 | --- | --- | --- |
 | Presentation | `web` | Pages: check, result, problem with input |
-| API | `api` | `POST /api/check`: `{message}` → `{label, confidence, status, reasons}` |
-| Application | `check_service` | Check a message: text → check result (applies the Unsure rule) |
+| API | `api` | `POST /api/check`: `{message}` → `{label, confidence, status, reasons}`; each reason is `{sign, term, text}`, with `sign` null for a fallback (decision 049) |
+| Application | `check_service` | Check a message: text → check result (applies the Be careful rules) |
 | ML | `preprocessor` | Clean the text: raw text → cleaned text with tokens |
 | ML | `classifier` | Classify: cleaned text → label + probability per class + recognised-term count; Load model: version → model |
 | ML | `explainer` | Explain: cleaned text + prediction → up to 3 reasons, each a warning sign with why it matters, or a fallback (decision 043) |
@@ -249,7 +249,7 @@ sms-scam-detector/
 - [x] Plain-English explanation given and `docs/learning_log.md` summary written
 - [x] Committed
 **Open questions:** none.
-**Notes after finishing:** 128 tests pass. Added the 0.15 minimum strength after building, because otherwise filler words became warning signs on nearly every Legitimate result (decision 033). The explainer copies the model's rule for splitting text into words, so it can check every term is in the message; if training's word-splitting changes, update the explainer to match. The classifier's usable-model check now also requires the logistic regression step.
+**Notes after finishing:** 128 tests pass. Added the 0.15 minimum strength after building, because otherwise filler words became warning signs on nearly every Looks legitimate result (decision 033). The explainer copies the model's rule for splitting text into words, so it can check every term is in the message; if training's word-splitting changes, update the explainer to match. The classifier's usable-model check now also requires the logistic regression step.
 
 ## Stage 6 – Check service
 **Status:** Done
@@ -261,7 +261,7 @@ sms-scam-detector/
   2. **Top probability under the threshold:** label `unsure`, status `low_confidence`, confidence is the top probability, and reasons are the explainer's reasons for the most likely label, without "No common scam signs found".
   3. **Otherwise:** label `ham`, `spam` or `smishing`, status `rated`, confidence is the top probability, and reasons as the explainer gives them.
 - `app.explainer` also exports `NO_SIGNS`, so the check service can recognise that reason without reaching into the explainer.
-**Out of scope:** display names such as "Legitimate" and the verify reminder (Stage 8); input validation, including empty messages (Stage 7); creating the service with the real model at startup (Stage 7); tuning the threshold (Stage 11).
+**Out of scope:** display names such as "Looks legitimate" and the verify reminder (Stage 8); input validation, including empty messages (Stage 7); creating the service with the real model at startup (Stage 7); tuning the threshold (Stage 11).
 **Files:** `app/check_service/service.py`, `app/check_service/__init__.py`, `tests/test_check_service.py`, `app/explainer/__init__.py`.
 **Interfaces (in → out):** Check a message: text → `CheckResult(label, confidence, status, reasons)`, where reasons are the explainer's `Reason(term, text)` items. `CheckService`, `CheckResult` and `UNSURE_THRESHOLD` are imported from `app.check_service`.
 **Tests:**
@@ -519,7 +519,7 @@ It runs in three steps, with a check-in between each:
   - web: the new wording is present, and no "safe"
   - every earlier test passes, apart from the ones whose wording deliberately changes
 
-**Original step 2 scope (kept for the record):** from the design half's results, the developer chooses: the hand-written warning signs (option C) and exactly what they do; which words to leave out of the reasons (option B); the Unsure threshold (keep 0.7, tune it, or apply it only to Legitimate results); and what to do about calibration, mostly-unrecognised text, link-only parcel scams and short codes.
+**Original step 2 scope (kept for the record):** from the design half's results, the developer chooses: the hand-written warning signs (option C) and exactly what they do; which words to leave out of the reasons (option B); the Unsure threshold (keep 0.7, tune it, or apply it only to Looks legitimate results); and what to do about calibration, mostly-unrecognised text, link-only parcel scams and short codes.
 
 **Step 3 – Fix and re-measure (separate plan):** build the chosen fixes with tests, then score both halves; the held-out half shows whether the fixes generalise.
 
@@ -551,10 +551,10 @@ It runs in three steps, with a check-in between each:
 | Marketing (5) | 4 | 1 | 0 | – |
 | Genuine (8) | 3 correct | 5 | – | 0 |
 
-- **Scams with a warning:** 11 of 14 (79%). **All 3 missed scams are family impersonation:** S02 "hey mam… save this number" (verbatim, 88% legitimate), S17 "Hi mum… new number… send me 450" (87%), and S18 "Hi Dad… temporary number… pay a bill" (89%). No threshold can fix these.
+- **Scams with a warning:** 11 of 14 (79%). **All 3 missed scams are family impersonation:** S02 "hey mam… save this number" (verbatim, 88% Looks legitimate), S17 "Hi mum… new number… send me 450" (87%), and S18 "Hi Dad… temporary number… pay a bill" (89%). No threshold can fix these.
 - **Genuine texts flagged as spam or scam:** none. But **5 of 8 genuine texts were Unsure** (delivery update 0.42, delivery confirmation 0.62, appointment reminder 0.41, new SIM 0.43, running late 0.68). Three of them leaned to spam or scam ("reply", "order", "your", "has been").
 - **Reasons are often function words:** "your", "to", "has", "for", "been", "please".
-- **Thresholds on this half:** 0.6 would cut genuine Unsure from 5 to 3 and lose no scams here, but training cross-validation showed 0.6 catches only 20 of 39 dangerous mistakes, against 28 at 0.7 (decision 034). Applying Unsure only to Legitimate results would turn 3 genuine Unsures into false alarms (G01, G08, G13).
+- **Thresholds on this half:** 0.6 would cut genuine Unsure from 5 to 3 and lose no scams here, but training cross-validation showed 0.6 catches only 20 of 39 dangerous mistakes, against 28 at 0.7 (decision 034). Applying Unsure only to Looks legitimate results would turn 3 genuine Unsures into false alarms (G01, G08, G13).
 - **Few recognised words:** every message here had 9 or more recognised terms, so this half gives no evidence on mostly-unrecognised text.
 
 **Step 3 results (14 Nov, model v1, threshold 0.7, warning signs and filler-word clean-up added):**
@@ -572,7 +572,7 @@ It runs in three steps, with a check-in between each:
 - **Test set:** not re-scored. It was for the model (023), and the held-out half is what measures the warning signs.
 
 **Notes after finishing:**
-**Carried over:** the Stage 10 self-review findings above (unconvincing reasons; the model can't recognise requests for money; the "Hi mum" scam at 91% Looks legitimate is **critical**); text the model barely understands can still get a confident Looks legitimate. In Stage 10, a short non-English test sentence came out at 84% because a couple of its words are recognised, so the "no recognised terms" rule (decision 032) doesn't catch it. The app is English-only and other languages don't need supporting; the open question is whether mostly-unrecognised text should show Unsure instead of a confident result, or simply be recorded as a limitation; parcel-fee scams with only a link (no phone number) came out as Unsure at 62% and 69% in Stage 8, though that's how most current parcel scams look; the 94.9% test score (decision 031); check probability calibration; try applying the threshold only to Legitimate results (decision 034); test the "Hi mum" scam and messages with few recognised words (decisions 032, 033); review 5-digit short codes and numbers glued to words (decision 030).
+**Carried over:** the Stage 10 self-review findings above (unconvincing reasons; the model can't recognise requests for money; the "Hi mum" scam at 91% Looks legitimate is **critical**); text the model barely understands can still get a confident Looks legitimate. In Stage 10, a short non-English test sentence came out at 84% because a couple of its words are recognised, so the "no recognised terms" rule (decision 032) doesn't catch it. The app is English-only and other languages don't need supporting; the open question is whether mostly-unrecognised text should show Unsure instead of a confident result, or simply be recorded as a limitation; parcel-fee scams with only a link (no phone number) came out as Unsure at 62% and 69% in Stage 8, though that's how most current parcel scams look; the 94.9% test score (decision 031); check probability calibration; try applying the threshold only to Looks legitimate results (decision 034); test the "Hi mum" scam and messages with few recognised words (decisions 032, 033); review 5-digit short codes and numbers glued to words (decision 030).
 
 ## Stage 12 – Failure handling and hardening
 **Status:** Done (15 Nov: items 1–3 live; 335 tests pass; decisions 042, 043, 044)
@@ -781,7 +781,7 @@ At 0.7, v2 shows Unsure for 69% of modern genuine and 43% of Smishtank training 
 1. **Switch to v2:** `MODEL_VERSION = "v2"` in `app/__init__.py`.
 2. **Safer grouping rule** in `app/check_service/service.py` (decision 047), threshold still 0.7:
    1. No recognised terms → Unsure (`no_recognised_terms`), as now.
-   2. The model's best guess is Legitimate and a result-changing warning sign is found → Unsure (`warning_signs`), as now.
+   2. The model's best guess is Looks legitimate and a result-changing warning sign is found → Unsure (`warning_signs`), as now.
    3. P(genuine) ≥ 0.7 → **Looks legitimate** (`rated`, confidence = P(genuine)).
    4. P(spam) ≥ 0.7 → **Marketing spam** (`rated`, confidence = P(spam)).
    5. P(spam) + P(scam) ≥ 0.7 → **Likely scam** (`rated`, confidence = P(spam) + P(scam), "how sure it's unwanted").
@@ -794,7 +794,7 @@ At 0.7, v2 shows Unsure for 69% of modern genuine and 43% of Smishtank training 
    - **Unchanged:** the "What to do" list, the status lines ("N%, too low to rate", "We found warning signs…", "We didn't recognise enough…") and the icon.
 4. **Tests:**
    - **Check service:** tests whose made-up probabilities now fall under the new rule get new expectations.
-   - **New tests for each step:** a grouped Likely scam with its combined confidence; spam needing 0.7 on its own; ham-leaning low confidence still Unsure; no change to confident misses (a ham ≥ 0.7 result stays Legitimate).
+   - **New tests for each step:** a grouped Likely scam with its combined confidence; spam needing 0.7 on its own; ham-leaning low confidence still Unsure; no change to confident misses (a ham ≥ 0.7 result stays Looks legitimate).
    - **App:** the app loads v2; the example chips give their intended results; the web test checks the new verdict and summary.
 5. **Re-measure, for the report:** cross-validation numbers for the new rule (done above), plus both reference-set halves on v2 with the full app.
 6. **Docs:** `README.md` (model v2 and how to retrain), `handover.md`, the learning log placeholder, decisions 046 and 047, and this plan.

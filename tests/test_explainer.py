@@ -22,7 +22,7 @@ def texts(message, label):
 
 @pytest.fixture(scope="module")
 def classifier():
-    return load_model("v1")
+    return load_model("v3")  # the model the app ships (decision 048)
 
 
 def test_reasons_are_written_as_title_and_why():

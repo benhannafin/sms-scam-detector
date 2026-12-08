@@ -18,7 +18,7 @@
 
 **Licence:** no licence for the data could be found. The paper is CC BY-NC-SA 4.0, and smishtank.com/dataset returned 404 when checked (14 Nov 2026). So the raw file is kept out of the public repo (`.gitignore`, decision 046). To retrain model v2, obtain the dataset from the authors or smishtank.com and save it here as `smishtank_2024.csv`. Tests that need it are skipped when it's missing. The trained model (`models/model_v2.joblib`) is committed.
 
-**Used for model v2 (decision 046):** column `MainText`. Rows whose "Message Categories" contains "Advertisement" (including "Job Advertisement") are `spam`; every other row is `smishing`. 1,062 rows, 1,055 after removing repeats (773 smishing, 282 spam), and 976 after cleaning removed repeats across sources.
+**Used for models v2 and v3 (decisions 046, 048):** column `MainText`. Rows whose "Message Categories" contains "Advertisement" (including "Job Advertisement") are `spam`; every other row is `smishing`. 1,062 rows, 1,055 after removing repeats (773 smishing, 282 spam), and 976 after cleaning removed repeats across sources.
 
 **Encoding:** mostly cp1252, with about 20 UTF-8 fragments (emoji). Each line is decoded as UTF-8 if it's valid, otherwise as cp1252 (`read_mixed_encoding` in `training/data.py`). 2 lines contain both, so their emoji come out garbled.
 

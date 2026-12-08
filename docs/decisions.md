@@ -81,7 +81,7 @@ Every significant design decision, with the reasoning behind it. Add a new entry
 
 ## 004 – Framing: risk assessment, never "safe"
 **Status:** Accepted
-**Context:** A scam rated legitimate that the user trusts is the most harmful failure.
+**Context:** A scam rated Looks legitimate that the user trusts is the most harmful failure.
 **Decision:** The tool assesses risk and gives reasons; it never declares a message "safe", never blocks or deletes messages, and always reminds users to verify with the organisation directly.
 **Consequences:** Underpins the primary safety feature (026).
 
@@ -120,7 +120,7 @@ Every significant design decision, with the reasoning behind it. Add a new entry
 
 ## 010 – Success targets
 **Status:** Accepted (20 Oct 2026)
-**Decision:** Headline target ≥95% scam-vs-safe recall (spam or smishing not rated Legitimate); false alarms ≤5% of genuine texts.
+**Decision:** Headline target ≥95% scam-vs-safe recall (spam or smishing not rated Looks legitimate); false alarms ≤5% of genuine texts.
 **Alternatives considered:** 90% strict smishing recall; both.
 **Consequences:** Treats smishing rated as spam as caught, because the user is still warned. Baseline already meets both (96.0%, 0.4%). Per-class metrics still reported so the spam/smishing confusion stays visible.
 
@@ -136,7 +136,7 @@ Every significant design decision, with the reasoning behind it. Add a new entry
 
 ## 013 – Rate limiting
 **Status:** Accepted (20 Oct 2026)
-**Context:** Scammers could repeatedly test their texts until one is rated Legitimate.
+**Context:** Scammers could repeatedly test their texts until one is rated Looks legitimate.
 **Decision:** Limit checks per client. Prototype: one fixed limit (e.g. Flask-Limiter).
 **Consequences:** Security risk mitigation.
 **Note (6 Nov 2026):** The limit is 20 checks per hour per IP address (see 035). On Azure App Service, requests arrive through Microsoft's front end, so without Werkzeug's `ProxyFix` every user can look like the same IP address and share one limit. Add it in Stage 9.
@@ -210,7 +210,7 @@ Every significant design decision, with the reasoning behind it. Add a new entry
 ## 026 – Primary safety feature: no false reassurance
 **Status:** Accepted (20 Oct 2026)
 **Decision:** Never say "safe"; show Unsure for low confidence; show a reminder to verify with the organisation on every result.
-**Context:** A scam rated Legitimate and trusted is the most harmful failure.
+**Context:** A scam rated Looks legitimate and trusted is the most harmful failure.
 **Consequences:** Needs calibrated probabilities and a tuned threshold (Stage 11).
 
 ## 027 – Wireframes made in draw.io
@@ -234,7 +234,7 @@ Every significant design decision, with the reasoning behind it. Add a new entry
 
 ## 030 – Text preprocessing rules
 **Status:** Accepted (5 Nov 2026)
-**Context:** The design named three tokens but not exactly what each covers. The cleaned dataset also showed that HTML-style codes such as `&lt;#&gt;` and `&amp;` appear in 254 messages, all ham. They are leftovers from how the data was collected, so a model could learn them as a sign of "Legitimate", and someone could paste one into a scam text to exploit that.
+**Context:** The design named three tokens but not exactly what each covers. The cleaned dataset also showed that HTML-style codes such as `&lt;#&gt;` and `&amp;` appear in 254 messages, all ham. They are leftovers from how the data was collected, so a model could learn them as a sign of "Looks legitimate", and someone could paste one into a scam text to exploit that.
 **Decision:** Lowercase; remove HTML-style codes (`&amp;` becomes `&`, placeholders are deleted); then replace links, money and phone numbers, in that order. `urltoken` includes bare domains with a common ending (91 messages). `moneytoken` includes currency symbols with `€`, currency words and codes, and pence rates such as `150p`. `phonetoken` means 7 or more digits, with spaces or dashes allowed (575 messages, 6 of them ham).
 **Alternatives considered:** Leave the HTML-style codes in (keeps the shortcut described above); add an `emailtoken` (not in the design, and words like `gmail` still reach the model when addresses are left as they are); treat 5-digit short codes as `phonetoken` (186 messages, 1 of them ham, but this may reflect old UK premium-rate texts and could cause false alarms on genuine bank or delivery texts).
 **Consequences:** Removing the codes may lower the Stage 3 results a little compared with the baseline, but the score no longer benefits from that shortcut. Short codes are revisited in Stage 11. `�` characters need no handling, because the word-splitting planned for Stage 3 ignores them (confirmed: none appear in the model's vocabulary).
@@ -248,26 +248,26 @@ Every significant design decision, with the reasoning behind it. Add a new entry
 
 ## 032 – Classifier result, model file checks and mock
 **Status:** Accepted (5 Nov 2026)
-**Context:** Checking the saved model showed two problems. A message with no words in the model's vocabulary still gets a rating based on how common each class is: ham at 83.1%, close to the 85.9% for an ordinary made-up text, so the Unsure threshold may not catch it, and a scam in unfamiliar words could show as Legitimate (see 026). Separately, a copy of the model with 200 bytes overwritten loaded normally and gave different probabilities with no error.
+**Context:** Checking the saved model showed two problems. A message with no words in the model's vocabulary still gets a rating based on how common each class is: ham at 83.1%, close to the 85.9% for an ordinary made-up text, so the Unsure threshold may not catch it, and a scam in unfamiliar words could show as Looks legitimate (see 026). Separately, a copy of the model with 200 bytes overwritten loaded normally and gave different probabilities with no error.
 **Decision:** This changes the Classify interface. Classify returns a read-only `Prediction` with `label`, `probabilities` and `recognised_terms`, and the check service shows Unsure when `recognised_terms` is 0 (Stage 6). `load_model` checks the file against a SHA-256 checksum in `models/model_v1.sha256`, which `save_model` writes from now on, and refuses a file saved with a different scikit-learn version. All these failures raise `ModelLoadError`. `MockClassifier` returns a fixed answer set by each test, defaulting to ham, and needs no model file.
 **Alternatives considered:** Rely on the Unsure threshold alone (83.1% is too close to a normal message's score); have the classifier return an Unsure label itself (the Unsure rule belongs to the check service); catch load errors without a checksum (misses damage that loads normally); warn on a version mismatch instead of refusing (a mismatched model may misbehave, see 031); a plain dictionary result (mistyped field names wouldn't fail straight away); a mock using keyword rules (tests couldn't set an exact probability).
 **Consequences:** Model files can run code when loaded, so they only ever come from our own `models/` folder, and the version never comes from user input. The check service must handle `recognised_terms`. A message with at least one recognised term is still rated normally, however unfamiliar the rest of it is.
 
 ## 033 – Explainer: how reasons are chosen and worded
 **Status:** Accepted (6 Nov 2026); its way of choosing reasons is replaced by 043 (15 Nov 2026)
-**Context:** In logistic regression, each term's contribution to a class is its TF-IDF value times its learned weight, so the biggest contributions to the winning class are exact reasons. On made-up scam and spam texts these were sensible (link, money, `claim`, `prize`). For Legitimate results they were everyday words: a made-up "Hi mum, my phone is broken, this is my new number, can you send me money" scam came out as ham at 91% because of `my`, `me` and `can`, while the words pointing towards a scam (`new`, `send`) would never have been shown. The agreed interfaces also gave the explainer no way to get the contributions without reaching into the classifier.
+**Context:** In logistic regression, each term's contribution to a class is its TF-IDF value times its learned weight, so the biggest contributions to the winning class are exact reasons. On made-up scam and spam texts these were sensible (link, money, `claim`, `prize`). For Looks legitimate results they were everyday words: a made-up "Hi mum, my phone is broken, this is my new number, can you send me money" scam came out as ham at 91% because of `my`, `me` and `can`, while the words pointing towards a scam (`new`, `send`) would never have been shown. The agreed interfaces also gave the explainer no way to get the contributions without reaching into the classifier.
 **Decision:** This changes the Classify and Explain interfaces. The classifier adds `contributions` to `Prediction`, covering only the message's terms. `explain` returns up to 3 `Reason(term, text)` items. For spam or smishing, these are the terms that added most to that label. For ham, they are the terms that took most from ham, shown as signs to be careful of, or "No common scam signs found" if there are none. A term is skipped if it shares a word with one already chosen. Tokens and terms are given plain wording, and the term is kept for highlighting in Stage 8.
-**Alternatives considered:** The explainer loads the model itself (reaches into another package's internals); the classifier adds a separate method (the check service would then pass extra input to Explain); show the words that made a message look legitimate (honest about the model, but risks false reassurance, see 004 and 026); no reasons for Legitimate (simpler, but users get nothing to judge with); keyword rules separate from the model (wouldn't reflect what the model actually used).
-**Change after building (6 Nov 2026):** On ordinary made-up texts, showing every term that took from ham gave filler warning signs such as `on` and `the` on nearly every Legitimate result. Only terms with a strength of at least 0.15 now count, for every label. "Pick up milk on the way home" then shows "No common scam signs found", and the "Hi mum" text still shows `new` (0.20) and `send` (0.15). The cut-off was chosen by eye and is revisited in Stage 10. Rejected: keep every term (noise teaches people to ignore warnings); show only links, money and phone numbers for Legitimate (the "Hi mum" text would show "No common scam signs found").
+**Alternatives considered:** The explainer loads the model itself (reaches into another package's internals); the classifier adds a separate method (the check service would then pass extra input to Explain); show the words that made a message look legitimate (honest about the model, but risks false reassurance, see 004 and 026); no reasons for Looks legitimate (simpler, but users get nothing to judge with); keyword rules separate from the model (wouldn't reflect what the model actually used).
+**Change after building (6 Nov 2026):** On ordinary made-up texts, showing every term that took from ham gave filler warning signs such as `on` and `the` on nearly every Looks legitimate result. Only terms with a strength of at least 0.15 now count, for every label. "Pick up milk on the way home" then shows "No common scam signs found", and the "Hi mum" text still shows `new` (0.20) and `send` (0.15). The cut-off was chosen by eye and is revisited in Stage 10. Rejected: keep every term (noise teaches people to ignore warnings); show only links, money and phone numbers for Looks legitimate (the "Hi mum" text would show "No common scam signs found").
 **"Safe" in quoted words:** `safe`, `be safe` and `safe trip` all point towards ham, so they can never be reasons. `safety` points towards smishing and can be quoted. A reason may quote a word from the user's own message even if it contains "safe", because that's the message's wording, not our verdict. Our own wording never uses it. CLAUDE.md's rule is updated to match.
-**Consequences:** A Legitimate result never cites words as evidence that a message is genuine. Reasons can be everyday words such as `your`, or odd ones such as `running`, when the model really did rely on them. The "Hi mum" case is a model weakness to test in Stage 11.
+**Consequences:** A Looks legitimate result never cites words as evidence that a message is genuine. Reasons can be everyday words such as `your`, or odd ones such as `running`, when the model really did rely on them. The "Hi mum" case is a model weakness to test in Stage 11.
 
 ## 034 – Check result fields and Unsure rules
 **Status:** Accepted (6 Nov 2026)
 **Context:** The API returns `{label, confidence, status, reasons}`, but `status` was never defined. Cross-validation on the training portion (4,565 messages) showed the model is less confident when it's wrong. With Unsure below a top probability of 0.7, 9.9% of messages showed Unsure, catching 115 of 156 wrong answers and 28 of the 39 spam or scam messages rated ham. At 0.8 it was 22.0% of messages and 33 of 39. Even correct ham answers had a median confidence of only 88%.
 **Decision:** `label` is `ham`, `spam`, `smishing` or `unsure`. `status` says why: `rated`, `low_confidence` or `no_recognised_terms`. `confidence` is the top probability, or empty when nothing was recognised. No recognised terms always gives Unsure (see 032). Below the threshold, the placeholder 0.7, the result is Unsure with the explainer's reasons for the most likely label, but never "No common scam signs found", which next to Unsure could read as reassurance. The threshold applies to every label, as in 005. `CheckService` is given its classifier when created, so tests can use the mock. Display names and the verify reminder belong to the web pages (Stage 8).
 **Change (14 Nov 2026):** `status` gains a fourth value, `warning_signs`. A hand-written warning sign has turned a Looks legitimate result into Unsure, and `confidence` is empty (see 041).
-**Alternatives considered:** Keep the model's label and use `status` alone to flag Unsure (the UI could show a Legitimate label on an Unsure result by mistake); 0.8 (more than 1 in 5 messages Unsure); no reasons on Unsure (users get nothing to judge with); apply the threshold only to Legitimate results (at 0.7, 230 Unsure messages instead of 451, catching the same 28 dangerous ones; to try in Stage 11).
+**Alternatives considered:** Keep the model's label and use `status` alone to flag Unsure (the UI could show a Looks legitimate label on an Unsure result by mistake); 0.8 (more than 1 in 5 messages Unsure); no reasons on Unsure (users get nothing to judge with); apply the threshold only to Looks legitimate results (at 0.7, 230 Unsure messages instead of 451, catching the same 28 dangerous ones; to try in Stage 11).
 **Consequences:** About 1 in 10 messages may show Unsure until Stage 11 tunes the threshold. Low confidence partly reflects the balanced class weights, so calibration is checked in Stage 11.
 
 ## 035 – REST API: limits, errors and startup
@@ -283,7 +283,7 @@ Every significant design decision, with the reasoning behind it. Add a new entry
 **Decision:**
 - **Layout:** desktop-first, content up to 72rem wide, adapting to phones. Columns stack below about 900px, and the layout must work at 390px wide with no horizontal scrolling.
 - **Style:** neumorphism (soft UI). Everything shares one surface colour, a warm neutral base `#e6e2dd`, and shapes come only from a light and a dark shadow. One physical rule is used everywhere: raised means pressable, sunken means type here or read this, and flat means plain text.
-- **Colour:** the accent is coral `#e17055`, with near-black text on it because white fails contrast. Each result has its own colour set (ink, fill, highlight and highlight text): Likely scam red (`#9f1d14` / `#c0392b`), Marketing spam amber (`#8a4b08` / `#d68910`), Looks legitimate blue (`#2f4f7f` / `#4a6fa5`), and Unsure purple (`#55468a` / `#7a6bb0`). Legitimate is blue, not green, and its icon is a speech bubble, not a tick, so it never implies "safe".
+- **Colour:** the accent is coral `#e17055`, with near-black text on it because white fails contrast. Each result has its own colour set (ink, fill, highlight and highlight text): Likely scam red (`#9f1d14` / `#c0392b`), Marketing spam amber (`#8a4b08` / `#d68910`), Looks legitimate blue (`#2f4f7f` / `#4a6fa5`), and Unsure purple (`#55468a` / `#7a6bb0`). Looks legitimate is blue, not green, and its icon is a speech bubble, not a tick, so it never implies "safe".
 - **Interaction (Apple-style):** controls respond instantly on press (raised to sunken, scale 0.98, 120 ms). There are four kinds of feedback: status, completion, warning and error. Errors appear inline under the text box, never as a pop-up, and the user's text is kept. The result appears in place with a short, critically damped fade and scale (no bounce).
 - **Accessibility safeguards:**
   - **Contrast and targets:** text contrast is at least 4.5:1, and touch targets are at least 44px.
@@ -382,10 +382,10 @@ An `origin` column marks each message, and results are reported separately for e
 
 ## 041 – Unknown sender, warning signs, clearer reasons, threshold kept
 **Status:** Accepted (14 Nov 2026)
-**Context:** On the reference set's design half (27 messages, threshold 0.7), 11 of 14 scams got a warning, but all 3 missed scams were family impersonation texts rated 87–89% legitimate. One of them was a real "hey mam… save this number" text. No genuine text was flagged as spam or scam, but 5 of 8 were Unsure. Reasons were often filler words. A threshold of 0.6 helped genuine texts on this half, but in training cross-validation it caught 20 of 39 dangerous mistakes, against 28 at 0.7. Applying Unsure only to Legitimate results would have turned 3 genuine Unsures into false alarms. The developer proposed assuming the message comes from an unknown number.
+**Context:** On the reference set's design half (27 messages, threshold 0.7), 11 of 14 scams got a warning, but all 3 missed scams were family impersonation texts rated 87–89% Looks legitimate. One of them was a real "hey mam… save this number" text. No genuine text was flagged as spam or scam, but 5 of 8 were Unsure. Reasons were often filler words. A threshold of 0.6 helped genuine texts on this half, but in training cross-validation it caught 20 of 39 dangerous mistakes, against 28 at 0.7. Applying Unsure only to Looks legitimate results would have turned 3 genuine Unsures into false alarms. The developer proposed assuming the message comes from an unknown number.
 **Decision:**
 - **Unknown sender:** the app assumes the sender is a number the user doesn't know. From an unknown number, asking for money is suspicious in itself.
-- **Warning signs:** a new `app/signals` package finds three signs in the cleaned text: a new-number opener, asking for card details or a code, and asking for money or a payment. Each shows as a reason. If the model says Legitimate, any sign makes the result Unsure, with a new status `warning_signs` and no confidence. Signs never make a result Likely scam on their own.
+- **Warning signs:** a new `app/signals` package finds three signs in the cleaned text: a new-number opener, asking for card details or a code, and asking for money or a payment. Each shows as a reason. If the model says Looks legitimate, any sign makes the result Unsure, with a new status `warning_signs` and no confidence. Signs never make a result Likely scam on their own.
 - **Clearer reasons (option B):** terms made only of filler words are left out of the reasons shown. The model's decisions don't change.
 - **Threshold:** stays at 0.7, putting safety first (026).
 - **Wording:** the Looks legitimate advice becomes "No check is perfect. Don't send money or details to a number you don't know.", and the home page's helper text becomes "Paste the whole text from a number you don't recognise."
@@ -393,7 +393,7 @@ An `origin` column marks each message, and results are reported separately for e
 **Alternatives considered:**
 - **A money sign without the unknown-sender assumption:** would wrongly flag genuine family requests such as G06.
 - **Lowering the threshold:** large safety cost in cross-validation.
-- **Applying the threshold only to Legitimate results:** false alarms on genuine texts.
+- **Applying the threshold only to Looks legitimate results:** false alarms on genuine texts.
 - **Retraining:** see 040.
 - **Showing the ham confidence on a warning-signs Unsure:** 89% next to Unsure reads as reassurance.
 **Consequences:**
@@ -502,7 +502,7 @@ An `origin` column marks each message, and results are reported separately for e
 **Alternatives considered:**
 - **Threshold 0.6:** confident misses rise from 20 to 36.
 - **Group spam and scam but show whichever is likelier:** 110 real scams would be shown as Marketing spam, whose advice says it's "not a scam".
-- **Apply the threshold only when the best guess is Legitimate:** 82 genuine texts flagged.
+- **Apply the threshold only when the best guess is Looks legitimate:** 82 genuine texts flagged.
 - **Keep the current rule:** 1 in 5 results Unsure.
 **Consequences (cross-validation, v2):**
 - **Fewer Unsure results:** down from 20.7% to 11.7% (Smishtank 43% → 9%, modern genuine 69% → 57%), with confident misses **unchanged at 20**.
@@ -522,7 +522,7 @@ An `origin` column marks each message, and results are reported separately for e
 - **More data:** add 18 made-up genuine appointment texts (dentists, GPs, physio, opticians, pharmacy, vet, beautician and similar) to `data/genuine_modern.csv` as M151–M168, label `ham`, category `appointment`, origin `made_up`. Appointments go from 20 to 38 of 168 genuine texts.
 - **New model:** retrain as **model v3** with the same pipeline and splits as v2 (046). The app uses v3; v1 and v2 stay in `models/` for comparison.
 **Alternatives considered:**
-- **A rule for appointment texts** (for example, "reminder" plus a time means Legitimate): rejected, because the developer wants results to come from the ML model. A rule would also be easy for scammers to copy.
+- **A rule for appointment texts** (for example, "reminder" plus a time means Looks legitimate): rejected, because the developer wants results to come from the ML model. A rule would also be easy for scammers to copy.
 - **Ship as is and record a known limitation:** rejected, because users said it would destroy their trust.
 **Consequences:**
 - **Chosen C changed from 1 to 10** (cross-validated macro F1 0.8632 at C=10, against 0.8585 at C=1). A higher C means less regularisation, so probabilities are more extreme: fewer Unsure results, but confident mistakes are possible too.

@@ -1,6 +1,6 @@
 # SMS Scam Detector
 
-A web app that checks a pasted text message and rates it as **Legitimate**, **Marketing spam** or **Likely scam**, with a confidence level and the reasons. Low-confidence results show **Unsure**. Messages are never stored.
+A web app that checks a pasted text message and rates it as **Looks legitimate**, **Marketing spam** or **Likely scam**, with a confidence level and the reasons. When it can't rate a message confidently, it shows **Be careful** (API label `unsure`, decision 047). Messages are never stored.
 
 **Live:** https://sms-scam-detector-ie.azurewebsites.net · **Design decisions:** [docs/decisions.md](docs/decisions.md) · **Build plan and stages:** [plan.md](plan.md)
 
@@ -32,7 +32,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-One command runs all ~330 tests. Each component has its own test file in `tests/` (for example `test_classifier.py`, `test_check_service.py`, `test_api.py`).
+One command runs all ~360 tests. Each component has its own test file in `tests/` (for example `test_classifier.py`, `test_check_service.py`, `test_api.py`).
 
 ## Swap the AI component for the mock
 
@@ -45,7 +45,7 @@ from app.classifier import MockClassifier
 app = create_app(classifier=MockClassifier())   # instead of create_app()
 ```
 
-`MockClassifier` has the same `classify` interface as the real model and returns a fixed answer (by default, Legitimate), so no model file is needed. The tests use it this way; see `tests/test_check_service.py` and `tests/test_api.py`.
+`MockClassifier` has the same `classify` interface as the real model and returns a fixed answer (by default, Looks legitimate), so no model file is needed. The tests use it this way; see `tests/test_check_service.py` and `tests/test_api.py`.
 
 ## The model
 
@@ -55,7 +55,7 @@ The app uses **model v3** (`models/model_v3.joblib`), trained on three sources: 
 python -m training.train
 ```
 
-This needs `data/smishtank_2024.csv`, which isn't in the repo because no data licence could be confirmed. See `data/README.md` for how to obtain it. It writes `models/model_v3.joblib`, its checksum and its metrics. `python -m training.evaluate_reference` scores the reference set's design half.
+This needs `data/smishtank_2024.csv`, which isn't in the repo because no data licence could be confirmed. See `data/README.md` for how to obtain it. It writes `models/model_v3.joblib`, its checksum and its metrics. `python -m training.evaluate_reference` scores the reference set's design half. Note: run this way, it scores **model v1**, not the app's model; to score v3, pass it in through the script's `service` argument (as done in Stage 13).
 
 ## Run the app
 
@@ -143,7 +143,7 @@ The free plan sleeps after about 20 minutes idle, so the first visit afterwards 
 | --- | --- | --- |
 | `app/web` | Web UI | Check and result pages, styles and script |
 | `app/api` | REST API | `POST /api/check`, input validation, rate limiting |
-| `app/check_service` | Check service | Runs a check; applies the Unsure rules and warning signs |
+| `app/check_service` | Check service | Runs a check; applies the Be careful rules and warning signs |
 | `app/preprocessor` | Text preprocessor | Cleans message text (links, phone numbers and money become tokens) |
 | `app/classifier` | Classifier (AI component) | Loads the ML model and classifies text; includes a mock with the same interface |
 | `app/explainer` | Explainer | Turns a result into up to 3 reasons people can read |

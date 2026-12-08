@@ -8,7 +8,7 @@ web = Blueprint(
     "web", __name__, template_folder="templates", static_folder="static", static_url_path="/assets"
 )
 
-# Made-up messages, worded so each chip shows a different result with model v1.
+# Made-up messages, worded so each chip shows a different result (checked against the app's model by a test).
 EXAMPLES = [
     {
         "name": "Parcel fee",
