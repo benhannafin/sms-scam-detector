@@ -179,6 +179,22 @@ The free plan sleeps after about 20 minutes idle, so the first visit afterwards 
 
 The prototype keeps the target's logical architecture (the same components and interfaces) and only simplifies the physical deployment: one free-tier App Service instance with the model file bundled, instead of separate Azure storage, database and monitoring services. The reasoning behind each label is in [docs/decisions.md](docs/decisions.md).
 
+## Path to production
+
+**What would break first under real load**
+- **The rate limit.** It's counted in memory (decisions 035, 037), so it's only correct with one Gunicorn process on one instance. Each extra process or instance would keep its own count, multiplying the 20-checks-an-hour limit.
+- **The free F1 tier.** It sleeps after about 20 minutes idle and is slow to wake (the page shows "Waking up the checker…", decision 044), and it has a daily CPU quota (020). With one process and 4 threads, only a few checks can run at once (037).
+- **Memory per process.** Each process loads its own copy of scikit-learn and the model: about 160 MB, almost all of it scikit-learn (the model itself adds about 2 MB). Adding processes uses up a small tier's memory quickly.
+
+**What I would split out first, and why**
+- **The classifier, as its own service,** behind the Classify interface it already has (decision 006 kept this option open), so it can scale and be updated on its own. The check service wouldn't change: `create_app()` would pass it a small client with the same `classify()` method, which calls the model service over HTTP instead of running the model in the same process. That client needs timeouts and the existing "checker unavailable" fallback. The cleaned message text would now cross the network, so it must stay inside our own Azure setup, over HTTPS, and never be logged (011, 012).
+
+**What else would change**
+- **A shared rate-limit store,** such as Redis, so every process and instance counts together (037).
+- **A paid App Service tier** with more than one instance behind the load balancer (008), and Always On so it doesn't sleep.
+- **Application Insights** for response times and error rates, never message text (018).
+- **The deferred "report a wrong result" feedback service and store,** with opt-in consent and redaction (014, 015). Reports would feed the monthly, human-approved retraining (016) rather than go straight into the model, because users often don't know whether a text really was a scam (028).
+
 ## Data
 
 SMS Phishing Dataset for Machine Learning and Pattern Recognition – Mishra, S. and Soni, D. (2022), Mendeley Data, doi: 10.17632/f45bkkt8pr.1. Licensed CC BY 4.0.
