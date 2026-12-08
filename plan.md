@@ -60,7 +60,7 @@ Not built yet (designed for later): feedback API, feedback service and store, sc
 | 11 | Tuning and evaluation | Done |
 | 12 | Failure handling and hardening | Done |
 | 12b | Retrain with modern data (model v2) | Done |
-| 13 | User testing and final fixes | Not started |
+| 13 | User testing and final fixes | Done (redeploy by the developer pending) |
 
 ---
 
@@ -802,7 +802,7 @@ At 0.7, v2 shows Unsure for 69% of modern genuine and 43% of Smishtank training 
 **Notes after finishing:**
 
 ## Stage 13 – User testing and final fixes
-**Status:** In progress (8 Dec: user testing done, see `docs/user-testing.md`; fixes 1 and 2 of 3 built: model v3, family advice)
+**Status:** Done (8 Dec: user testing done, see `docs/user-testing.md`; 3 fixes built and committed: model v3, family advice, STOP wording; decisions 048–050; 364 tests pass. The developer redeploys)
 **Goal:** people unfamiliar with the app try the finished version; record where they hesitate or misread results; fix what they find (decision 038).
 **Carried over from the Stage 10 discussion (13 Nov 2026), to confirm when planning:**
 - **Participants:** about 5, including at least one older or less tech-confident person.
@@ -817,7 +817,7 @@ At 0.7, v2 shows Unsure for 69% of modern genuine and 43% of Smishtank training 
 **Fixes chosen after user testing (developer, 8 Dec; details in `docs/user-testing.md`):**
 1. **Dentist false alarm (HIGH):** add 18 genuine appointment texts (M151–M168) and retrain as model v3; keep v1 and v2 (decision 048). **Built.**
 2. **Family-style "new number" texts:** extra advice, since "contact the organisation" doesn't fit a text claiming to be family. Reasons now carry their sign name (interface change, decision 049). **Built.**
-3. **STOP replies:** explain that replying STOP is normally free. Not started.
+3. **STOP replies:** explain that replying STOP is normally free, on the Marketing spam advice (decision 050). **Built.**
 
 Not changing: the low-confidence "54%" wording (for now); "Hi Mam" texts stay Be careful, with no rule to make them Likely scam.
 
@@ -826,11 +826,41 @@ Not changing: the low-confidence "54%" wording (for now); "Hi Mam" texts stay Be
 **Fix 1 – done when:**
 - [x] Texts added, v3 trained, tests updated, `pytest` passes (355)
 - [x] Developer reviews the results (8 Dec: "all good")
-- [ ] Committed and redeployed
+- [x] Committed (`8c89a2c`); redeploy by the developer
 
 **Fix 2 – files:** `app/explainer/explainer.py` (`Reason.sign`), `app/api/routes.py` (`{sign, term, text}`), `app/web/templates/index.html` (hidden `#sign-advice` list), `app/web/static/js/check.js` (`addSignAdvice`), `tests/test_explainer.py`, `tests/test_api.py`, `tests/test_check_service.py`, `tests/test_web.py`, `CLAUDE.md`, `docs/ui-design.md`, `docs/decisions.md` (049).
 **Fix 2 – results:** sign reasons carry their name and fallbacks have `sign` null; the advice is in the page and copied as text. In headless Chrome: the "Hi Mam" text shows the family advice first on Be careful; a family-style text with a link shows it first on Likely scam; the dentist reminder is unchanged. 364 tests pass.
 **Fix 2 – done when:**
 - [x] Built, tests updated, `pytest` passes (364)
 - [x] Developer reviews (8 Dec)
-- [ ] Committed (redeploy later, with the other fixes)
+- [x] Committed (`3ac104e`); redeploy by the developer
+
+**Fix 3 – files:** `app/web/templates/index.html`, `docs/ui-design.md`, `tests/test_web.py` (`RESULT_CONTENT`), `docs/decisions.md` (050).
+**Fix 3 – done when:**
+- [x] Wording changed, `pytest` passes
+- [x] Developer reviews (8 Dec)
+- [x] Committed with the stage wrap-up; redeploy by the developer
+
+**Done when (whole stage):**
+- [x] User testing done and written up (`docs/user-testing.md`: 5 people, SUS average 75)
+- [x] Chosen fixes built and tested; `pytest` passes (364)
+- [x] Final checks run (below)
+- [x] Committed
+- [ ] Redeployed and checked live (the developer)
+- [ ] `docs/learning_log.md` entry (the developer)
+
+**Notes after finishing (8 Dec):**
+- **Final checks through the API (local app, model v3):**
+
+| Message | Result | Status | Reasons |
+| --- | --- | --- | --- |
+| "Hi Mam … new number … send me 250 for rent" | Be careful, no % | `warning_signs` | new number, money request, payment |
+| Tesco voucher "Text WIN … Txt STOP to opt out" | Marketing spam 99% | `rated` | opt-out, prize, money amount |
+| Riverside Dental reminder | Looks legitimate 80% | `rated` | No common warning signs found |
+| "Your refund is ready. Reply YES to receive it." | Be careful, 60% | `low_confidence` | payment |
+
+- **In user testing (v2), these were:** Be careful; Marketing spam 98%; **Likely scam 72%** (the false alarm); Be careful 54%. So only the dentist result changed, as intended. The "Hi Mam" text stays Be careful by design (decisions 041, 049).
+- **Reference set, design half, v2 → v3:** nothing got worse. Genuine texts correct 2 → 5 of 8, Be careful 5 → 3, false alarms 1 → 0. Scams and marketing are the same outcomes (11 of 14 scams named Likely scam, 3 Be careful, none missed; 5 of 5 marketing caught), and M09 is now named Marketing spam instead of Likely scam. The held-out half wasn't scored.
+- **v3 is more confident overall** (C = 10): most scams now score 98–100%. That's fine while it's right, but a mistake will also look confident.
+- **`training/evaluate_reference.py` still loads model v1** when run from the command line. The v2 and v3 scores above came from passing the model in through its `service` argument. Left unchanged.
+- **The server log showed no message text** during the API checks.

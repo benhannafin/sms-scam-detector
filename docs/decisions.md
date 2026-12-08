@@ -547,3 +547,14 @@ An `origin` column marks each message, and results are reported separately for e
 - **Advice can be added for other signs** by adding an item to the hidden list, with no script change.
 - **Advice wording lives in the page,** next to the other "What to do" text, not in `app/signals`.
 - **Checked in headless Chrome:** the "Hi Mam" text shows the family advice first on Be careful; a family-style text with a link shows it first on Likely scam; the dentist reminder shows no extra advice.
+
+## 050 – Say that replying STOP is normally free
+**Status:** Accepted (8 Dec 2026)
+**Context:** In user testing (`docs/user-testing.md`, finding 4), Tom (66, very low phone confidence) worried that replying STOP to a marketing text would cost money. The Marketing spam advice said only "Only reply STOP if it's from a company you recognise."
+**Decision:** on the Marketing spam result, the line becomes "Only reply STOP if it's from a company you recognise. Replying STOP to a real company is normally free and stops their messages." Changed in `index.html`, `docs/ui-design.md` and the wording test.
+**Alternatives considered:**
+- **A separate "What to do" item:** keeps lines shorter, but splits one piece of advice in two.
+- **Leave it:** rejected, because a less confident user could ignore the advice or worry for no reason.
+**Consequences:**
+- **Wording only:** no change to results, the API or the script.
+- **"Normally" is deliberate:** the app can't check who sent a text or what a reply would cost, so the line doesn't promise it's always free, and it stays conditional on recognising the company.

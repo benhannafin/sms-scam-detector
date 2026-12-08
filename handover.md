@@ -2,7 +2,7 @@
 
 **Read this first.** This file lets any AI assistant (or person) pick up the project with no prior context. It's updated at the end of every working session. For full detail, it points to the other files in this repo.
 
-**Last updated:** 23 Nov 2026 · **Current stage:** 13 – User testing and final fixes (planning)
+**Last updated:** 8 Dec 2026 · **Current stage:** 13 – User testing and final fixes (done; redeploy by the developer pending). All planned stages are done.
 
 ---
 
@@ -30,7 +30,7 @@
 | --- | --- |
 | `handover.md` | This file – current state and next steps |
 | `plan.md` | Architecture summary, conventions, workflow, all stages with status and detail |
-| `docs/decisions.md` | Architecture decision record: 47 decisions with context, alternatives and consequences |
+| `docs/decisions.md` | Architecture decision record: 50 decisions with context, alternatives and consequences |
 | `CLAUDE.md` | Standing instructions for Claude Code (also useful for any AI) |
 | `docs/learning_log.md` | Developer's own summaries after each stage |
 | `docs/ui-design.md` | Approved UI design spec for Stage 8 |
@@ -43,7 +43,7 @@
 | Package | Role | Interface (in → out) |
 | --- | --- | --- |
 | `app/web` | Check, result and problem-with-input pages | Calls the API |
-| `app/api` | REST API, input validation, rate limiting | `POST /api/check`: `{message}` → `{label, confidence, status, reasons}` |
+| `app/api` | REST API, input validation, rate limiting | `POST /api/check`: `{message}` → `{label, confidence, status, reasons}`; each reason is `{sign, term, text}` (decision 049) |
 | `app/check_service` | Runs a check, applies the Unsure rule | Check a message: text → check result |
 | `app/preprocessor` | Cleans text | Clean the text: raw text → cleaned text |
 | `app/classifier` | ML model + a mock with the same interface | Classify: cleaned text → label + class probabilities + recognised-term count; Load model: version → model |
@@ -81,6 +81,8 @@ Logistic regression: 96.0% scam-vs-safe recall (214/223 spam+smishing not rated 
 
 **Targets:** ≥95% scam-vs-safe recall; ≤5% false alarms on genuine texts.
 
+**Current model v3** (`models/model_v3.joblib`, decision 048): v2 plus 18 genuine appointment texts (168 modern genuine texts in all). `C=10` (v2: 1), so its probabilities are more extreme. Cross-validation: scams caught 94.5% (v2 94.0%), false alarms 1.5% (v2 2.1%). Reference design half: genuine correct 5 of 8 (v2: 2), no false alarms, no scams missed. The improvement is probably flattering: the same author wrote the new training texts and the test messages.
+
 ## 6. Environment setup
 
 ```powershell
@@ -108,21 +110,19 @@ pytest
 | 11 | Tuning and evaluation | Done (reference set; warning signs in `app/signals`; 0 missed scams on both halves; decisions 040, 041; live) |
 | 12 | Failure handling and hardening | Done (no highlights 042; warning-sign reasons 043; cold start, pins, security headers, `/health` 044; 335 tests; live) |
 | 12b | Retrain with modern data (model v2) | Done and live (v2 on 3 sources, decision 046; "Be careful" grouping rule, 047; 355 tests; 3 hard genuine account texts flagged, a known limitation) |
-| 13 | User testing and final fixes (moved last, decision 038) | **Planning** (by email and Google Form, agreed 15 Nov; plan still to write) |
+| 13 | User testing and final fixes (moved last, decision 038) | Done (user testing in `docs/user-testing.md`; model v3, family advice, STOP wording, decisions 048–050; 364 tests; committed, **not yet deployed**) |
 
 ## 8. Next action
 
-**Stage 12b (model v2)** is built but not committed.
-- **What's done:** the developer approved v2 (decisions 046, 047), and the results are in Stage 12b's notes in `plan.md`. The raw Smishtank file is git-ignored; never commit it.
-- **Shipping:** the developer chose to ship as is (3 flagged genuine account texts are a known limitation, decision 047). It's committed (`3d163c2`) and live. The 12b learning log entry is still a placeholder for the developer.
-
-Next: plan **Stage 13** (user testing and final fixes), the last stage. The developer wants remote testing: an email to 5 people with the site link, plus a Google Form (anonymous, consent page, 6 tasks, the "Hi mum" question, the System Usability Scale). Claude writes the form questions and email; the developer builds the form. The developer still needs to share the Deliverable 2 brief. The draft design is in Stage 13's notes in `plan.md` (5 people, think-aloud, 6 made-up messages including the "Hi mum" scam, notes sheet plus the System Usability Scale, consent, severity ratings). Confirm it with the developer, update it for the changes since (warning-sign reasons, no highlights, unknown-sender wording), then draft the materials in `docs/usability/`. The developer should check with the lecturer about consent and ethics before booking anyone.
-- **Stage 12, done and live:** no highlights (042), warning-sign reasons (043), cold start, pinned versions, security headers and `/health` (044); 335 tests.
-- **Stage 11 summary:** a reference set of 53 messages, plus warning signs, fixed the "Hi mum" problem (0 missed scams on both halves, decisions 040, 041). Known limitation: many results are Unsure.
+**Stage 13 is done and committed, but not deployed.** The live site still runs model v2 without fixes 2 and 3.
+- **The developer redeploys** (see "Deploy to Azure" in `README.md`, run from the project folder), then checks live: the Riverside Dental reminder should be Looks legitimate (about 80%); "Hi Mam … new number" should show Be careful with the family advice first in "What to do"; the Marketing spam advice should mention that replying STOP is normally free.
+- **Learning log:** the Stage 12b and 13 entries in `docs/learning_log.md` are for the developer.
+- **User testing:** results, findings and decisions in `docs/user-testing.md`. The developer chose not to change the "54%, too low to rate" wording, and not to make "Hi Mam" texts Likely scam (results should come from the model).
+- **Final checks (8 Dec, local, v3):** "Hi Mam" Be careful (warning signs); Tesco voucher Marketing spam 99%; Riverside Dental Looks legitimate 80%; "Your refund is ready" Be careful 60%. Details in Stage 13's notes in `plan.md`.
 - **Deploying:** always run the commands from the project folder (a run from the home folder failed on 15 Nov).
-- **Screenshots:** the scratch preview pages inject inline scripts, which the security policy now blocks, so result screenshots need another approach.
+- **Testing in a browser:** the security policy blocks inline scripts, so to test the page in headless Chrome, serve an extra same-origin script from a scratch copy of the app (done for fix 2). Browsers block port 5060, so use another port.
 
-Note for screenshots: browsers block port 5060 (SIP), and headless Edge's `--dump-dom` stopped returning output, so use headless Chrome with its own `--user-data-dir` for measurements. The live site is `https://sms-scam-detector-ie.azurewebsites.net`; it sleeps after about 20 minutes idle.
+The live site is `https://sms-scam-detector-ie.azurewebsites.net`; it sleeps after about 20 minutes idle.
 
 ## 9. Open questions and pending decisions
 
@@ -130,6 +130,8 @@ Note for screenshots: browsers block port 5060 (SIP), and headless Edge's `--dum
 - **"Proposed" entries in `docs/decisions.md`** (017, 018, 024) – suggested details the developer hasn't confirmed: Azure Blob/SQL storage, Application Insights, reference-set check after retraining.
 - **Decision 028 (Open)** – user feedback labels may be unreliable because users often don't know the truth. Suggested: ask "How do you know?" and retrain mainly on verified public-warning examples.
 - **Optional later experiment** – compare against a fine-tuned DistilBERT model.
+- **`training/evaluate_reference.py` still loads model v1** from the command line. v2 and v3 were scored by passing the model in through its `service` argument. Should it follow the app's `MODEL_VERSION`? Not yet decided.
+- **Not acted on from user testing:** the "54%, too low to rate" wording (Mary read it as "54% chance of a scam"); Tom's wishes for bigger text and fewer numbers; copying a text in on a phone is hard.
 
 ## 10. Session log
 
@@ -137,6 +139,7 @@ Newest first. One entry per session: what was done, what was decided, what's nex
 
 | Date | Summary |
 | --- | --- |
+| 8 Dec 2026 | Stage 13 done. User testing written up (`docs/user-testing.md`: 5 people, SUS average 75; the HIGH finding was a genuine dentist reminder rated Likely scam). Three fixes: model v3 with 18 more appointment texts (048); reasons now name their sign and "new number" texts get family advice (049, interface change); Marketing spam advice says replying STOP is normally free (050). Nothing got worse on the reference design half. 364 tests pass. Committed; the developer redeploys. |
 | 23 Nov 2026 | Deliverable 2 tidy-up (unused `contributions` removed, decision 045; README). Stage 12b built: model v2 trained on Mishra + Smishtank 2024 + 150 made-up genuine texts (046); v1's split kept for a fair comparison. Scams missed on the new test set: 18 → 6 confident misses. New "Be careful" grouping rule (047) cuts uncertain results by about half with no extra misses, but flags 3 hard genuine account texts on the reference set. Not yet committed. |
 | 15 Nov 2026 | Stage 12 done and live: highlights removed (042); reasons are now 11 named warning signs with a "why" (043); cold-start message, pinned versions, security headers, `/health` and edge-case tests (044). 335 tests pass. Next: plan Stage 13 (user testing). |
 | 14 Nov 2026 | Stage 11 done: reference set of 53 messages (8 real Irish scam texts); unknown-sender assumption and three warning signs in `app/signals` fixed the "Hi mum" problem, with 0 missed scams on both halves (decisions 040, 041). |

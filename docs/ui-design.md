@@ -144,7 +144,7 @@ Below: **How it works** – three sunken tiles (STEP 1 Paste / STEP 2 Check / ST
 | Result | Verdict text | Icon | Summary | What to do |
 | --- | --- | --- | --- | --- |
 | scam | Likely scam | Warning triangle | This message has strong signs of a scam. | Don't click the link or call any number in the message. · Don't reply or share any details. · If you are worried, contact the organisation using a number or website you already know. |
-| spam | Marketing spam | Megaphone | This looks like advertising: unwanted, but not a scam. | You can ignore or delete it. · Only reply STOP if it's from a company you recognise. · Never share personal or payment details by text. |
+| spam | Marketing spam | Megaphone | This looks like advertising: unwanted, but not a scam. | You can ignore or delete it. · Only reply STOP if it's from a company you recognise. Replying STOP to a real company is normally free and stops their messages. · Never share personal or payment details by text. |
 | ham | Looks legitimate | Speech bubble (no tick – never implies "safe") | We found none of the common scam or spam signs. | No check is perfect. Don't send money or details to a number you don't know. · If a later message asks for money or details, check that one too. |
 | unsure | Be careful (decision 047; "Unsure" internally) | Question mark in a circle | We can't rate this one confidently, so treat it with caution. | Treat it with caution until you are sure who sent it. · Don't call the number in the message. · Contact the organisation using a number or website you already know. |
 

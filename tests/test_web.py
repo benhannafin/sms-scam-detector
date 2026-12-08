@@ -30,7 +30,7 @@ RESULT_CONTENT = {
         "This looks like advertising: unwanted, but not a scam.",
         [
             "You can ignore or delete it.",
-            "Only reply STOP if it's from a company you recognise.",
+            "Only reply STOP if it's from a company you recognise. Replying STOP to a real company is normally free and stops their messages.",
             "Never share personal or payment details by text.",
         ],
     ),
