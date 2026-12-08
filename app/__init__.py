@@ -8,7 +8,7 @@ from app.check_service import CheckService
 from app.classifier import ModelLoadError, load_model
 from app.web import web
 
-MODEL_VERSION = "v3"  # v2 plus 18 appointment texts (decision 048); v1 and v2 are kept for comparison
+MODEL_VERSION = "v3"  # the only model file kept; earlier models' metrics stay in models/ (decisions 048, 051)
 MAX_REQUEST_BYTES = 16 * 1024
 
 # Standard browser protections on every response (decision 044). The policy allows only our own

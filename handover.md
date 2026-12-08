@@ -30,7 +30,7 @@
 | --- | --- |
 | `handover.md` | This file – current state and next steps |
 | `plan.md` | Architecture summary, conventions, workflow, all stages with status and detail |
-| `docs/decisions.md` | Architecture decision record: 50 decisions with context, alternatives and consequences |
+| `docs/decisions.md` | Architecture decision record: 51 decisions with context, alternatives and consequences |
 | `CLAUDE.md` | Standing instructions for Claude Code (also useful for any AI) |
 | `docs/learning_log.md` | Developer's own summaries after each stage |
 | `docs/ui-design.md` | Approved UI design spec for Stage 8 |
@@ -115,6 +115,7 @@ pytest
 ## 8. Next action
 
 **Stage 13 is done and live** (deployed 8 Dec from `4caee7b`; Claude ran the deploy at the developer's request). Live checks passed: `/health` ok; smoke test passed; Riverside Dental Looks legitimate 80%; "Hi Mam" Be careful with signs `new_number`, `money_request`, `payment`; Tesco voucher Marketing spam 99%; the STOP line, family advice and new script are served. The developer may still want to look at it in a phone browser.
+- **Final clean-up (8 Dec, decision 051):** only model v3's file is kept (v1 and v2 metrics stay); `train_and_evaluate`, Stage 0 placeholders and redundant tests removed (364 → 341 tests); the reference script scores v3; the classifier builds features once per check. Results are byte-for-byte identical to before. **Not yet deployed:** the live site behaves the same, but redeploy so the live code matches the submitted code.
 - **What's left:** nothing planned. Optional: score v3 on the reference set's held-out half; the open questions in section 9.
 - **Learning log:** the Stage 12b and 13 entries in `docs/learning_log.md` are for the developer.
 - **User testing:** results, findings and decisions in `docs/user-testing.md`. The developer chose not to change the "54%, too low to rate" wording, and not to make "Hi Mam" texts Likely scam (results should come from the model).
@@ -130,7 +131,6 @@ The live site is `https://sms-scam-detector-ie.azurewebsites.net`; it sleeps aft
 - **"Proposed" entries in `docs/decisions.md`** (017, 018, 024) – suggested details the developer hasn't confirmed: Azure Blob/SQL storage, Application Insights, reference-set check after retraining.
 - **Decision 028 (Open)** – user feedback labels may be unreliable because users often don't know the truth. Suggested: ask "How do you know?" and retrain mainly on verified public-warning examples.
 - **Optional later experiment** – compare against a fine-tuned DistilBERT model.
-- **`training/evaluate_reference.py` still loads model v1** from the command line. v2 and v3 were scored by passing the model in through its `service` argument. Should it follow the app's `MODEL_VERSION`? Not yet decided.
 - **Not acted on from user testing:** the "54%, too low to rate" wording (Mary read it as "54% chance of a scam"); Tom's wishes for bigger text and fewer numbers; copying a text in on a phone is hard.
 
 ## 10. Session log
@@ -139,6 +139,7 @@ Newest first. One entry per session: what was done, what was decided, what's nex
 
 | Date | Summary |
 | --- | --- |
+| 8 Dec 2026 (later) | Final review and clean-up for submission: docs say Looks legitimate and Be careful and describe the sign field; README gained prototype vs target and path-to-production sections and no longer points to the planning docs; v1/v2 model files, v1-only training code and redundant tests removed (decision 051, 341 tests); reference script scores v3. Baseline results identical before and after. |
 | 8 Dec 2026 | Stage 13 done. User testing written up (`docs/user-testing.md`: 5 people, SUS average 75; the HIGH finding was a genuine dentist reminder rated Likely scam). Three fixes: model v3 with 18 more appointment texts (048); reasons now name their sign and "new number" texts get family advice (049, interface change); Marketing spam advice says replying STOP is normally free (050). Nothing got worse on the reference design half. 364 tests pass. Committed, pushed and deployed (checked live). |
 | 23 Nov 2026 | Deliverable 2 tidy-up (unused `contributions` removed, decision 045; README). Stage 12b built: model v2 trained on Mishra + Smishtank 2024 + 150 made-up genuine texts (046); v1's split kept for a fair comparison. Scams missed on the new test set: 18 → 6 confident misses. New "Be careful" grouping rule (047) cuts uncertain results by about half with no extra misses, but flags 3 hard genuine account texts on the reference set. Not yet committed. |
 | 15 Nov 2026 | Stage 12 done and live: highlights removed (042); reasons are now 11 named warning signs with a "why" (043); cold-start message, pinned versions, security headers, `/health` and edge-case tests (044). 335 tests pass. Next: plan Stage 13 (user testing). |

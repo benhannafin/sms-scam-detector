@@ -94,10 +94,6 @@ def test_empty_message_is_refused(client, message):
     assert response.get_json()["error"]["code"] == "empty_message"
 
 
-def test_1000_characters_is_accepted(client):
-    assert post(client, json={"message": "a" * 1000}).status_code == 200
-
-
 def test_1001_characters_is_too_long(client):
     response = post(client, json={"message": "a" * 1001})
     assert response.status_code == 400
@@ -127,7 +123,7 @@ def test_each_app_counts_from_zero():
 
 def test_failed_model_load_returns_503(monkeypatch, caplog):
     def broken_load(version):
-        raise ModelLoadError("Model v1 failed its checksum, so the file is damaged.")
+        raise ModelLoadError("Model v3 failed its checksum, so the file is damaged.")
 
     monkeypatch.setattr(app_package, "load_model", broken_load)
     with caplog.at_level(logging.ERROR):

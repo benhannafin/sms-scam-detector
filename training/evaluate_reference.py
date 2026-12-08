@@ -92,9 +92,10 @@ def main(argv=None, service=None):
     chosen = [row for row in rows if halves[row["id"]] == half]
 
     if service is None:
+        from app import MODEL_VERSION
         from app.check_service import CheckService
         from app.classifier import load_model
-        service = CheckService(load_model("v1"))
+        service = CheckService(load_model(MODEL_VERSION))  # the model the app uses
 
     results = evaluate(chosen, service)
     print_report(results, half)

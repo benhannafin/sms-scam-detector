@@ -93,7 +93,6 @@ a:hover { color: var(--link-hover); }
 .helper-row,
 .examples-label,
 .section-heading,
-.small,
 .confidence-label,
 .status-bar,
 .step h3,
@@ -212,8 +211,6 @@ a:hover { color: var(--link-hover); }
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-
-.small { color: var(--ink-3); font-size: 0.875rem; font-weight: 600; letter-spacing: 0.02em; }
 
 /* ---------- Surfaces ---------- */
 

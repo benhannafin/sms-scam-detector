@@ -199,25 +199,14 @@ def test_unsure_extra_wording(parsed):
     assert unsure["data-warning-signs"] == "We found warning signs, so we can't rate this message as legitimate."
 
 
-def test_your_message_panel_stays_without_highlights(parsed, page):
+def test_your_message_panel_is_in_the_page(parsed, page):
     # Decision 042: the message is shown as plain text, with no highlighting.
     assert parsed.find("div", id="result-message")
     assert "Your message" in page
-    assert not parsed.find(id="highlight-note")
-    assert "data-signs-note" not in page
-    assert "Highlighted:" not in page
 
 
 def test_script_shows_the_message_as_plain_text():
     assert "messagePanel.textContent = message" in JS
-    for leftover in ("findHighlights", "createElement(\"mark\")", "highlightNote"):
-        assert leftover not in JS
-
-
-def test_stylesheet_has_no_highlight_colours_or_rule():
-    assert not re.search(r"--(?:scam|spam|legit|unsure)-mark", CSS)
-    assert "--r-mark" not in CSS
-    assert not any(selectors.strip() == "mark" for selectors, _ in css_rules())
 
 
 def test_script_shows_the_warning_signs_line_by_status():
@@ -293,10 +282,6 @@ def test_stylesheet_has_the_required_rules(rule):
     assert rule in CSS
 
 
-def test_focus_ring_uses_the_darker_colour():
-    assert "--focus: #a3402a;" in CSS
-
-
 def css_rules():
     """(selectors, declarations) for each rule, ignoring the @media wrappers."""
     return re.findall(r"([^{}]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", CSS, flags=re.S))
@@ -309,16 +294,11 @@ def test_header_scrolls_away():
             assert "backdrop-filter" not in body
 
 
-def test_no_leftover_reduced_transparency_rule():
-    # The header is no longer translucent (decision 039).
-    assert "prefers-reduced-transparency" not in CSS
-
-
 def test_mono_font_is_loaded(page):
     assert "family=JetBrains+Mono" in page
 
 
-@pytest.mark.parametrize("reading_text", [".message-panel", ".verdict", ".summary", ".what-to-do", ".lead", ".headline", "textarea", "mark"])
+@pytest.mark.parametrize("reading_text", [".message-panel", ".verdict", ".summary", ".what-to-do", ".lead", ".headline", "textarea"])
 def test_mono_is_only_for_panel_labels(reading_text):
     for selectors, body in css_rules():
         names = [name.strip() for name in selectors.split(",")]

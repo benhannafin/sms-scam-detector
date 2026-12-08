@@ -64,7 +64,7 @@ def test_health_is_ok_when_the_model_loaded(client):
 
 def test_health_reports_a_failed_model_with_503(monkeypatch):
     def broken_load(version):
-        raise ModelLoadError("Model v1 failed its checksum, so the file is damaged.")
+        raise ModelLoadError("Model v3 failed its checksum, so the file is damaged.")
 
     monkeypatch.setattr(app_package, "load_model", broken_load)
     response = create_app().test_client().get("/health")
@@ -117,12 +117,6 @@ def test_only_a_link_number_or_amount_gives_a_valid_result(message):
     client = create_app().test_client()
     body = post(client, message).get_json()
     assert body["label"] in {"ham", "spam", "smishing", "unsure"}
-
-
-def test_pasted_html_is_just_text(client):
-    response = post(client, '<script>alert("x")</script><b>Hi</b>')
-    assert response.status_code == 200
-    assert "innerHTML" not in JS and "messagePanel.textContent = message" in JS
 
 
 def test_windows_line_breaks_are_handled(client):

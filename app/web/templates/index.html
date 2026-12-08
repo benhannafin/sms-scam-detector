@@ -107,7 +107,7 @@
 </section>
 
 {# ---------- Result content, one per label (spec section 5) ---------- #}
-<template id="result-smishing" data-theme="scam">
+<template id="result-smishing">
   <div class="verdict-icon">
     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 4.3 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
   </div>
@@ -123,7 +123,7 @@
   </ul>
 </template>
 
-<template id="result-spam" data-theme="spam">
+<template id="result-spam">
   <div class="verdict-icon">
     <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4a1 1 0 0 0 1 1h3l7 4V5L7 9H4a1 1 0 0 0-1 1z"/><path d="M17.5 8.5a5 5 0 0 1 0 7"/></svg>
   </div>
@@ -139,7 +139,7 @@
   </ul>
 </template>
 
-<template id="result-ham" data-theme="legit"
+<template id="result-ham"
           data-signs-summary="We found no strong scam or spam signs, but some words are worth a second look."
           data-signs-heading="Signs to be careful of">
   <div class="verdict-icon">
@@ -156,7 +156,7 @@
   </ul>
 </template>
 
-<template id="result-unsure" data-theme="unsure"
+<template id="result-unsure"
           data-no-reasons="There were no clear signs either way."
           data-not-recognised="We didn't recognise enough of this message to rate it."
           data-warning-signs="We found warning signs, so we can't rate this message as legitimate.">

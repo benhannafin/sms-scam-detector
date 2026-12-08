@@ -120,26 +120,6 @@ def compute_metrics(true_labels, predicted_labels):
     }
 
 
-def train_and_evaluate(data):
-    """Run the full pipeline on a loaded dataset. Returns (model, metrics)."""
-    prepared = prepare_data(data)
-    train, test = split_data(prepared)
-
-    best_c, c_scores = choose_c(train)
-    model = build_model(best_c).fit(train["text"], train["label"])
-
-    metrics = {
-        "model_version": MODEL_VERSION,
-        "scikit_learn_version": sklearn.__version__,
-        "messages": {"total": len(prepared), "train": len(train), "test": len(test)},
-        "c": best_c,
-        "cross_validation_macro_f1_by_c": {str(c): score for c, score in c_scores.items()},
-        "cross_validation": compute_metrics(train["label"], cross_validate(train, best_c)),
-        "test": compute_metrics(test["label"], model.predict(test["text"])),
-    }
-    return model, metrics
-
-
 def metrics_by_source(test, predicted):
     """Test metrics overall and for each source, so modern sources can be judged separately."""
     test = test.assign(predicted=list(predicted))

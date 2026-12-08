@@ -55,6 +55,10 @@ Every significant design decision, with the reasoning behind it. Add a new entry
 | 045 | Remove the unused contributions field from Prediction | Accepted |
 | 046 | Retrain with modern data: Smishtank + made-up genuine texts (model v2) | Accepted |
 | 047 | Fewer Unsure results: group spam and scam; reword Unsure as "Be careful" | Accepted |
+| 048 | 18 more genuine appointment texts; retrain as model v3 | Accepted |
+| 049 | Reasons name their warning sign; extra advice for family-style "new number" texts | Accepted |
+| 050 | Say that replying STOP is normally free | Accepted |
+| 051 | Final clean-up: keep only model v3's file; remove leftover code and redundant tests | Accepted |
 
 ---
 
@@ -558,3 +562,19 @@ An `origin` column marks each message, and results are reported separately for e
 **Consequences:**
 - **Wording only:** no change to results, the API or the script.
 - **"Normally" is deliberate:** the app can't check who sent a text or what a reply would cost, so the line doesn't promise it's always free, and it stays conditional on recognising the company.
+
+## 051 – Final clean-up: keep only model v3's file; remove leftover code and redundant tests
+**Status:** Accepted (8 Dec 2026)
+**Context:** Before submission, the developer wanted the code to be the final version only. Models v1 and v2 were kept for comparison (046, 048), but the app only loads v3. Some code and tests only served v1, and some tests checked exactly what another test already covered.
+**Decision:**
+- **Model files:** `model_v1` and `model_v2` (`.joblib` and `.sha256`) are removed. Their `*_metrics.json` files stay in `models/` as the record of earlier results.
+- **Training:** `train_and_evaluate()` (v1's Mishra-only run) is removed. `prepare_data`, `split_data` and `original_test_texts` stay, because v3's training keeps v1's Mishra test messages out of training (046). Retraining with `python -m training.train` gives exactly the same probabilities as the committed v3.
+- **Reference script:** `training/evaluate_reference.py` scores the app's `MODEL_VERSION` instead of v1.
+- **Classifier:** builds a message's TF-IDF features once per check instead of twice. Same results, same interface.
+- **Tests:** v1-era and redundant tests removed (364 → 341), including the Stage 0 placeholders and checks for features removed earlier (highlights, the translucent header). The save-model tests now run the current training pipeline. The two reference-set overlap tests became one, which checks every training source that's present. Every AI-failure test, project-rule test and mock-classifier test stays.
+- **Page:** the unused `.small` CSS class and `data-theme` attributes are removed.
+**Alternatives considered:** keep v1 and v2 for comparison (046, 048): their metrics files already record the comparison, and the files were never loaded by the app.
+**Consequences:**
+- **Behaviour unchanged:** the same 9 messages and 4 error cases give byte-for-byte identical results before and after.
+- **Earlier model files** are no longer in the project folder, but they can be restored from the Git history if they're ever needed.
+- **Updates earlier decisions:** 046 and 048 said v1 and v2 were kept.

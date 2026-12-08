@@ -16,7 +16,7 @@
 
 **Source:** Timko, D. and Rahman, M. L. (2024) "Smishing Dataset I: Phishing SMS Dataset from Smishtank.com", *Proceedings of the 14th ACM Conference on Data and Application Security and Privacy (CODASPY '24)*, doi: 10.1145/3626232.3653282. Community-submitted phishing texts from smishtank.com.
 
-**Licence:** no licence for the data could be found. The paper is CC BY-NC-SA 4.0, and smishtank.com/dataset returned 404 when checked (14 Nov 2026). So the raw file is kept out of the public repo (it's listed in `.gitignore`). To retrain the model, obtain the dataset from the authors or smishtank.com and save it here as `smishtank_2024.csv`. Tests that need it are skipped when it's missing. The trained models (`models/model_v2.joblib`, `models/model_v3.joblib`) are committed.
+**Licence:** no licence for the data could be found. The paper is CC BY-NC-SA 4.0, and smishtank.com/dataset returned 404 when checked (14 Nov 2026). So the raw file is kept out of the public repo (it's listed in `.gitignore`). To retrain the model, obtain the dataset from the authors or smishtank.com and save it here as `smishtank_2024.csv`. Tests that need it are skipped when it's missing. The trained model (`models/model_v3.joblib`) is committed.
 
 **Used for models v2 and v3:** column `MainText`. Rows whose "Message Categories" contains "Advertisement" (including "Job Advertisement") are `spam`; every other row is `smishing`. 1,062 rows, 1,055 after removing repeats (773 smishing, 282 spam), and 976 after cleaning removed repeats across sources.
 

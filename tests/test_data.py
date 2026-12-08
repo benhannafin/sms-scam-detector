@@ -82,7 +82,6 @@ def test_real_dataset_gives_expected_counts():
 # ---------- Modern sources (Stage 12b, decision 046) ----------
 
 from training.data import (  # noqa: E402
-    GENUINE_MODERN_PATH,
     SMISHTANK_PATH,
     load_combined,
     load_genuine_modern,
@@ -157,11 +156,6 @@ def test_genuine_modern_refuses_a_non_ham_label(tmp_path):
     )
     with pytest.raises(ValueError, match="all be ham"):
         load_genuine_modern(path)
-
-
-def test_genuine_modern_file_is_in_the_repo():
-    # Made up for this project (decision 025), so unlike Smishtank it's committed.
-    assert GENUINE_MODERN_PATH.exists()
 
 
 @needs_smishtank

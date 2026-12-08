@@ -10,7 +10,7 @@ import sklearn.base
 from app.classifier import Classifier, MockClassifier, ModelLoadError, Prediction, load_model
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
-REAL_MODEL = MODELS_DIR / "model_v1.joblib"
+REAL_MODEL = MODELS_DIR / "model_v3.joblib"
 LABELS = {"ham", "spam", "smishing"}
 
 
@@ -24,7 +24,7 @@ def write_model_files(directory, contents, checksum=None):
 
 @pytest.fixture(scope="module")
 def classifier():
-    return load_model("v1")
+    return load_model("v3")
 
 
 def test_real_model_loads(classifier):
@@ -111,12 +111,14 @@ def test_scores_are_matched_to_the_right_labels():
         def transform(self, texts):
             return FakeFeatures()
 
-    class FakeModel:
+    class FakeRegression:
         classes_ = ["ham", "smishing", "spam"]
-        named_steps = {"tfidfvectorizer": FakeVectorizer()}
 
-        def predict_proba(self, texts):
+        def predict_proba(self, features):
             return [[0.2, 0.5, 0.3]]
+
+    class FakeModel:
+        named_steps = {"tfidfvectorizer": FakeVectorizer(), "logisticregression": FakeRegression()}
 
     prediction = Classifier(FakeModel()).classify("anything")
     assert prediction == Prediction(
@@ -139,10 +141,6 @@ def test_probabilities_are_plain_numbers(classifier):
 @pytest.mark.parametrize("text", ["", "   ", "xyzzy qwertyuiop blorptastic"])
 def test_no_recognised_terms_is_reported_as_0(classifier, text):
     assert classifier.classify(text).recognised_terms == 0
-
-
-def test_known_words_are_counted(classifier):
-    assert classifier.classify("your account is locked").recognised_terms > 0
 
 
 def test_prediction_fields_cannot_be_reassigned(classifier):

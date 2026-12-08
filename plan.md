@@ -864,3 +864,5 @@ Not changing: the low-confidence "54%" wording (for now); "Hi Mam" texts stay Be
 - **v3 is more confident overall** (C = 10): most scams now score 98–100%. That's fine while it's right, but a mistake will also look confident.
 - **`training/evaluate_reference.py` still loads model v1** when run from the command line. The v2 and v3 scores above came from passing the model in through its `service` argument. Left unchanged.
 - **The server log showed no message text** during the API checks.
+
+**Final clean-up (8 Dec, decision 051):** before submission, model v1/v2 files (metrics kept), `train_and_evaluate`, Stage 0 placeholder tests, tests for removed features and redundant tests were removed; the reference script scores the app's model; the classifier builds features once per check; the unused `.small` class and `data-theme` attributes were removed. 341 tests pass. The 9 baseline messages and 4 error cases gave byte-for-byte identical results before and after, and retraining reproduces v3's probabilities exactly.

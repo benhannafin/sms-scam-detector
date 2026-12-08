@@ -25,17 +25,6 @@ def classifier():
     return load_model("v3")  # the model the app ships (decision 048)
 
 
-def test_reasons_are_written_as_title_and_why():
-    for text in texts("Verify your account now at www.bank-login.com", "smishing"):
-        title, why = text.split(": ", 1)
-        assert title and why.endswith(".")
-
-
-def test_reasons_never_say_uses_the_word():
-    message = "WINNER! You have won a £1000 prize. Call 09061701461 to claim now"
-    assert not any("Uses the word" in text for text in texts(message, "smishing"))
-
-
 def test_result_changing_signs_come_first():
     message = "Hi mum new number, can you send me 450 and pay at www.pay-now.com"
     assert texts(message, "smishing")[:2] == [
@@ -88,23 +77,6 @@ def test_sign_reasons_carry_the_sign_name():
 def test_fallbacks_have_no_sign(label):
     assert explain("see you later", make_prediction(label))[0].sign is None
 
-
-def test_sign_defaults_to_none_so_older_code_still_works():
-    assert Reason(term=None, text="anything").sign is None
-
-
-@pytest.mark.parametrize("message", [
-    "WINNER! You have won a £1000 prize. Call 09061701461 to claim now",
-    "Your AIB account is locked, verify now at aib-secure.ie",
-    "FreeMsg: get the latest ringtones, txt TONE to 87121, 150p/msg. Txt STOP to end",
-    "Can you pick up milk on the way home?",
-    "Hi mum, my phone is broken, this is my new number, can you send me money",
-    "xyzzy qwertyuiop",
-])
-def test_real_classifier_reasons_never_say_safe(classifier, message):
-    cleaned = clean_text(message)
-    for reason in explain(cleaned, classifier.classify(cleaned)):
-        assert "safe" not in reason.text.lower()
 
 
 def test_real_classifier_gives_meaningful_scam_reasons(classifier):

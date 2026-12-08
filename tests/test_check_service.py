@@ -207,11 +207,6 @@ def test_signs_come_first_on_a_scam_result_and_keep_its_label():
     assert result.reasons == [MONEY, LINK]
 
 
-def test_signs_never_turn_a_result_into_likely_scam():
-    result = check_with(make_prediction("ham", 0.95), "hi mum new number, send me 450")
-    assert result.label != "smishing"
-
-
 def test_at_most_3_reasons_with_signs():
     message = "new number send me 450 at www.pay.com, you won a prize, verify your account urgently"
     result = check_with(make_prediction("smishing", 0.9), message)

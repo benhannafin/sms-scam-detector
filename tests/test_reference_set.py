@@ -1,12 +1,13 @@
 """Stage 11 tests: the reference set and its evaluation script."""
 from collections import Counter
 
+import pandas as pd
 import pytest
 
 from app.check_service import CheckService
 from app.classifier import MockClassifier, Prediction
 from app.preprocessor import clean_text
-from training.data import load_dataset
+from training.data import SMISHTANK_PATH, load_combined, load_dataset, load_genuine_modern
 from training.evaluate_reference import (
     LABELS,
     ORIGINS,
@@ -17,7 +18,7 @@ from training.evaluate_reference import (
     split_halves,
     summarise,
 )
-from training.train import prepare_data
+from training.train import prepare_combined
 
 
 @pytest.fixture(scope="module")
@@ -52,18 +53,16 @@ def test_no_duplicate_messages_after_cleaning(rows):
 
 
 def test_no_message_is_in_the_training_data(rows):
-    training_texts = set(prepare_data(load_dataset())["text"].str.strip())
-    overlap = [row["id"] for row in rows if clean_text(row["text"]).strip() in training_texts]
-    assert overlap == []
-
-
-def test_no_message_is_in_the_combined_training_data(rows):
-    # Model v2 trains on all three sources (decision 046); the reference set must stay out.
-    from training.data import SMISHTANK_PATH, load_combined
-    from training.train import prepare_combined
-    if not SMISHTANK_PATH.exists():
-        pytest.skip("Smishtank file not present (kept out of the repo, decision 046)")
-    training_texts = set(prepare_combined(load_combined())["text"].str.strip())
+    # Model v3 trains on all three sources; Smishtank is checked too when it's present
+    # (it's kept out of the repo, decision 046).
+    if SMISHTANK_PATH.exists():
+        combined = load_combined()
+    else:
+        combined = pd.concat([
+            load_dataset().assign(source="mishra_2022"),
+            load_genuine_modern().assign(source="genuine_modern"),
+        ], ignore_index=True)
+    training_texts = set(prepare_combined(combined)["text"].str.strip())
     overlap = [row["id"] for row in rows if clean_text(row["text"]).strip() in training_texts]
     assert overlap == []
 

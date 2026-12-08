@@ -28,19 +28,21 @@ class Classifier:
     """Classifies cleaned text using a trained model."""
 
     def __init__(self, model):
-        self._model = model
         self._vectorizer = model.named_steps["tfidfvectorizer"]
+        self._regression = model.named_steps["logisticregression"]
 
     def classify(self, cleaned_text):
         """Return a Prediction for one cleaned message."""
-        scores = self._model.predict_proba([cleaned_text])[0]
+        # The text's features are built once and used for both the scores and the term count.
+        features = self._vectorizer.transform([cleaned_text])
+        scores = self._regression.predict_proba(features)[0]
         probabilities = {
-            label: float(score) for label, score in zip(self._model.classes_, scores)
+            label: float(score) for label, score in zip(self._regression.classes_, scores)
         }
         return Prediction(
             label=max(probabilities, key=probabilities.get),
             probabilities=probabilities,
-            recognised_terms=self._vectorizer.transform([cleaned_text]).nnz,
+            recognised_terms=features.nnz,
         )
 
 

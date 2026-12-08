@@ -32,7 +32,7 @@ pip install -r requirements-dev.txt
 pytest
 ```
 
-One command runs all ~360 tests. Each component has its own test file in `tests/` (for example `test_classifier.py`, `test_check_service.py`, `test_api.py`).
+One command runs all ~340 tests. Each component has its own test file in `tests/` (for example `test_classifier.py`, `test_check_service.py`, `test_api.py`).
 
 ## Swap the AI component for the mock
 
@@ -49,13 +49,13 @@ app = create_app(classifier=MockClassifier())   # instead of create_app()
 
 ## The model
 
-The app uses **model v3** (`models/model_v3.joblib`), trained on three sources: the Mishra & Soni 2022 dataset, the Smishtank 2024 phishing texts, and 168 made-up modern genuine texts. v3 is v2 plus 18 genuine appointment texts, added after user testing found a false alarm on a dentist reminder. Models v1 and v2 are kept for comparison. To retrain:
+The app uses **model v3** (`models/model_v3.joblib`), trained on three sources: the Mishra & Soni 2022 dataset, the Smishtank 2024 phishing texts, and 168 made-up modern genuine texts. v3 is v2 plus 18 genuine appointment texts, added after user testing found a false alarm on a dentist reminder. Only v3's model file is kept; the metrics of the earlier models v1 and v2 stay in `models/` as a record. To retrain:
 
 ```powershell
 python -m training.train
 ```
 
-This needs `data/smishtank_2024.csv`, which isn't in the repo because no data licence could be confirmed. See `data/README.md` for how to obtain it. It writes `models/model_v3.joblib`, its checksum and its metrics. `python -m training.evaluate_reference` scores the reference set's design half. Note: run this way, it scores **model v1**, not the app's model; to score v3, pass it in through the script's `service` argument.
+This needs `data/smishtank_2024.csv`, which isn't in the repo because no data licence could be confirmed. See `data/README.md` for how to obtain it. It writes `models/model_v3.joblib`, its checksum and its metrics. `python -m training.evaluate_reference` scores the reference set's design half with the app's model (v3).
 
 ## Run the app
 
@@ -149,7 +149,7 @@ The free plan sleeps after about 20 minutes idle, so the first visit afterwards 
 | `app/explainer` | Explainer | Turns a result into up to 3 reasons people can read |
 | `app/signals` | Warning signs | Hand-written warning signs and why they matter |
 | `training/` | Retraining (run by hand) | Loads and cleans the dataset, trains, evaluates and saves the model; scores the reference set |
-| `models/` | Model store | The saved model, its checksum and its metrics |
+| `models/` | Model store | Model v3, its checksum and its metrics, plus the metrics of the earlier models v1 and v2 |
 | `scripts/` | Smoke test | Checks a deployed site works (`scripts/smoke_test.py`) |
 | `data/` | Data | Training datasets and the reference set used for evaluation |
 | `tests/` | Tests | One test file per component |

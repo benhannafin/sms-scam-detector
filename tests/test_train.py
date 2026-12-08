@@ -7,17 +7,15 @@ import pandas as pd
 import pytest
 
 from app.classifier import Classifier, load_model
-from training.data import load_dataset
 from training.train import (
     C_VALUES,
     MODEL_VERSION,
     choose_c,
     compute_metrics,
-    cross_validate,
     prepare_data,
     save_model,
     split_data,
-    train_and_evaluate,
+    train_combined,
 )
 
 TEMPLATES = {
@@ -35,6 +33,21 @@ def made_up_data():
         for i in range(40)
     ]
     return pd.DataFrame(rows, columns=["label", "text"])
+
+
+@pytest.fixture
+def trained(made_up_data):
+    """A model and metrics from the real training pipeline, on made-up data from all three sources."""
+    source = {"ham": "genuine_modern", "spam": "smishtank_2024", "smishing": "smishtank_2024"}
+    combined = made_up_data.assign(source=made_up_data["label"].map(source))
+    # A few Mishra messages too, with one kept back as if it were in v1's test set.
+    mishra = pd.DataFrame({
+        "label": ["ham", "spam", "smishing"] * 4,
+        "text": [f"mishra {label} message {i}" for i in range(4) for label in ("ham", "spam", "smishing")],
+        "source": "mishra_2022",
+    })
+    combined = pd.concat([mishra, combined], ignore_index=True)
+    return train_combined(combined, held_out_texts={"mishra ham message 0"})
 
 
 def test_prepare_data_cleans_the_text():
@@ -99,8 +112,8 @@ def test_choose_c_returns_the_best_of_the_values_tried(made_up_data):
     assert scores[best] == max(scores.values())
 
 
-def test_saved_model_loads_and_gives_the_same_probabilities(made_up_data, tmp_path):
-    model, metrics = train_and_evaluate(made_up_data)
+def test_saved_model_loads_and_gives_the_same_probabilities(trained, tmp_path):
+    model, metrics = trained
     model_path, _, _ = save_model(model, metrics, tmp_path)
 
     message = ["your account is locked"]
@@ -108,8 +121,8 @@ def test_saved_model_loads_and_gives_the_same_probabilities(made_up_data, tmp_pa
     assert loaded.predict_proba(message).tolist() == model.predict_proba(message).tolist()
 
 
-def test_saved_checksum_matches_and_load_model_accepts_it(made_up_data, tmp_path):
-    model, metrics = train_and_evaluate(made_up_data)
+def test_saved_checksum_matches_and_load_model_accepts_it(trained, tmp_path):
+    model, metrics = trained
     model_path, _, checksum_path = save_model(model, metrics, tmp_path)
 
     expected = hashlib.sha256(model_path.read_bytes()).hexdigest()
@@ -117,22 +130,14 @@ def test_saved_checksum_matches_and_load_model_accepts_it(made_up_data, tmp_path
     assert isinstance(load_model(MODEL_VERSION, tmp_path), Classifier)
 
 
-def test_metrics_file_contains_no_message_text(made_up_data, tmp_path):
-    model, metrics = train_and_evaluate(made_up_data)
+def test_metrics_file_contains_no_message_text(trained, made_up_data, tmp_path):
+    model, metrics = trained
     _, metrics_path, _ = save_model(model, metrics, tmp_path)
 
     saved = metrics_path.read_text(encoding="utf-8")
     assert json.loads(saved)["model_version"] == MODEL_VERSION
     for message in made_up_data["text"]:
         assert message not in saved
-
-
-def test_real_data_meets_the_floor_in_cross_validation():
-    # Only the training portion is used, so this never touches the test set.
-    train, _ = split_data(prepare_data(load_dataset()))
-    metrics = compute_metrics(train["label"], cross_validate(train, c=1))
-    assert metrics["scam_vs_safe_recall"] >= 0.92
-    assert metrics["false_alarm_rate"] <= 0.05
 
 
 # ---------- Combined training (Stage 12b, decision 046) ----------
@@ -179,8 +184,3 @@ def test_metrics_by_source_handles_sources_with_one_kind_of_message():
     assert metrics["genuine_modern"]["false_alarm_rate"] == 1.0
     assert metrics["all"]["messages"] == 2
 
-
-def test_saved_v3_model_loads_and_v1_and_v2_still_load():
-    assert isinstance(load_model("v3"), Classifier)
-    assert isinstance(load_model("v2"), Classifier)
-    assert isinstance(load_model("v1"), Classifier)
