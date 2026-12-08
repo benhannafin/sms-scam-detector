@@ -1,8 +1,8 @@
 # SMS Scam Detector
 
-A web app that checks a pasted text message and rates it as **Looks legitimate**, **Marketing spam** or **Likely scam**, with a confidence level and the reasons. When it can't rate a message confidently, it shows **Be careful** (API label `unsure`, decision 047). Messages are never stored.
+A web app that checks a pasted text message and rates it as **Looks legitimate**, **Marketing spam** or **Likely scam**, with a confidence level and the reasons. When it can't rate a message confidently, it shows **Be careful** (API label `unsure`). Messages are never stored.
 
-**Live:** https://sms-scam-detector-ie.azurewebsites.net · **Design decisions:** [docs/decisions.md](docs/decisions.md) · **Build plan and stages:** [plan.md](plan.md)
+**Live:** https://sms-scam-detector-ie.azurewebsites.net
 
 Built and tested with Python 3.13.
 
@@ -49,13 +49,13 @@ app = create_app(classifier=MockClassifier())   # instead of create_app()
 
 ## The model
 
-The app uses **model v3** (`models/model_v3.joblib`), trained on three sources: the Mishra & Soni 2022 dataset, the Smishtank 2024 phishing texts, and 168 made-up modern genuine texts (decisions 046, 048). v3 is v2 plus 18 genuine appointment texts, added after user testing found a false alarm on a dentist reminder. Models v1 and v2 are kept for comparison. To retrain:
+The app uses **model v3** (`models/model_v3.joblib`), trained on three sources: the Mishra & Soni 2022 dataset, the Smishtank 2024 phishing texts, and 168 made-up modern genuine texts. v3 is v2 plus 18 genuine appointment texts, added after user testing found a false alarm on a dentist reminder. Models v1 and v2 are kept for comparison. To retrain:
 
 ```powershell
 python -m training.train
 ```
 
-This needs `data/smishtank_2024.csv`, which isn't in the repo because no data licence could be confirmed. See `data/README.md` for how to obtain it. It writes `models/model_v3.joblib`, its checksum and its metrics. `python -m training.evaluate_reference` scores the reference set's design half. Note: run this way, it scores **model v1**, not the app's model; to score v3, pass it in through the script's `service` argument (as done in Stage 13).
+This needs `data/smishtank_2024.csv`, which isn't in the repo because no data licence could be confirmed. See `data/README.md` for how to obtain it. It writes `models/model_v3.joblib`, its checksum and its metrics. `python -m training.evaluate_reference` scores the reference set's design half. Note: run this way, it scores **model v1**, not the app's model; to score v3, pass it in through the script's `service` argument.
 
 ## Run the app
 
@@ -68,7 +68,7 @@ Then open http://127.0.0.1:5000 in a browser. (Locally this uses Flask's develop
 
 ## Deploy to Azure
 
-The app runs on Azure App Service, free F1 plan, Linux, Belgium Central (decision 037). Live address: https://sms-scam-detector-ie.azurewebsites.net
+The app runs on Azure App Service, free F1 plan, Linux, Belgium Central. Live address: https://sms-scam-detector-ie.azurewebsites.net
 
 **Azure for Students only allows certain regions.** Check yours with:
 
@@ -147,13 +147,13 @@ The free plan sleeps after about 20 minutes idle, so the first visit afterwards 
 | `app/preprocessor` | Text preprocessor | Cleans message text (links, phone numbers and money become tokens) |
 | `app/classifier` | Classifier (AI component) | Loads the ML model and classifies text; includes a mock with the same interface |
 | `app/explainer` | Explainer | Turns a result into up to 3 reasons people can read |
-| `app/signals` | Warning signs | Hand-written warning signs and why they matter (decisions 040, 041, 043) |
+| `app/signals` | Warning signs | Hand-written warning signs and why they matter |
 | `training/` | Retraining (run by hand) | Loads and cleans the dataset, trains, evaluates and saves the model; scores the reference set |
 | `models/` | Model store | The saved model, its checksum and its metrics |
 | `scripts/` | Smoke test | Checks a deployed site works (`scripts/smoke_test.py`) |
-| `data/` | Data | Training dataset and the Stage 11 reference set |
+| `data/` | Data | Training datasets and the reference set used for evaluation |
 | `tests/` | Tests | One test file per component |
-| `docs/` | Documentation | Decisions, UI design spec, learning log, self-review |
+| `docs/` | Documentation | The UI design spec (`docs/ui-design.md`) |
 
 `create_app()` in `app/__init__.py` connects the components. Each package's `__init__.py` lists what other packages may use from it; packages only talk through those names.
 
@@ -161,39 +161,39 @@ The free plan sleeps after about 20 minutes idle, so the first visit afterwards 
 
 | Component | In the target design | In the prototype | Label | Why |
 | --- | --- | --- | --- | --- |
-| Web UI | Check, result and problem-with-input pages that call the API | The same pages, plus example messages (`app/web`) | Built | Part of the core check workflow (019) |
-| REST API: `POST /api/check` and input validation | Validates input and returns `{label, confidence, status, reasons}` | The same endpoint and checks (`app/api`) | Built | Part of the core check workflow (019) |
-| Rate limiting | A limit on checks per client (013) | One fixed limit: 20 checks an hour per IP address, counted in memory (035, 037) | Simplified | Counting in memory suits one free-tier server (019, 035) |
-| Check Service | Runs a check and applies the Be careful rules | The same (`app/check_service`) | Built | Part of the core check workflow (019) |
-| Text Preprocessor | Cleans the text | The same (`app/preprocessor`) | Built | Part of the core check workflow (019) |
-| Classifier | ML model inside the app, no external AI service (009, 011) | TF-IDF + logistic regression, model v3 (`app/classifier`) | Built | Part of the core check workflow (019) |
-| Explainer | Up to 3 reasons for a result | Up to 3 named warning signs with why they matter, or a fallback (`app/explainer`, 043) | Built | Part of the core check workflow (019) |
-| Warning signs | Hand-written signs added to the architecture after Stage 11 (041, 043) | The same (`app/signals`) | Built | The model alone missed family-impersonation scams (041) |
-| Model Store | Model files in Azure Blob Storage (017, proposed) | The model file ships with the app in `models/`, checked against its checksum | Simplified | Only the storage behind Load model changes (019) |
-| Retraining Pipeline | A monthly job, approved by a person before going live (016) | A training script run by hand (`python -m training.train`) | Simplified | A person still runs and checks every retrain; only the schedule is dropped (016, 019) |
-| Feedback API: `POST /api/feedback` | "Report a wrong result" (014) | Not built | Deferred | Feedback loop is target design only (014, 019) |
-| Feedback Service | Handles reports, with opt-in consent and redaction (014, 015) | Not built | Deferred | Feedback loop is target design only (014, 019) |
-| Feedback Store | Reported messages in Azure SQL Database (015, 017, proposed) | Not built | Deferred | Feedback loop is target design only (014, 019) |
-| Monitoring | Application Insights: response times and error rates, never message text (018, proposed) | App Service's built-in logs, plus a `/health` check (044) | Deferred | App Service's built-in logs are enough for the prototype (018, 019) |
-| Hosting | Azure App Service, able to run several copies behind a load balancer (008) | Free F1 tier, one instance, one Gunicorn process (020, 037) | Simplified | Free with Azure for Students; more processes would multiply the in-memory rate limit (007, 020, 037) |
+| Web UI | Check, result and problem-with-input pages that call the API | The same pages, plus example messages (`app/web`) | Built | Part of the core check workflow |
+| REST API: `POST /api/check` and input validation | Validates input and returns `{label, confidence, status, reasons}` | The same endpoint and checks (`app/api`) | Built | Part of the core check workflow |
+| Rate limiting | A limit on checks per client | One fixed limit: 20 checks an hour per IP address, counted in memory | Simplified | Counting in memory suits one free-tier server |
+| Check Service | Runs a check and applies the Be careful rules | The same (`app/check_service`) | Built | Part of the core check workflow |
+| Text Preprocessor | Cleans the text | The same (`app/preprocessor`) | Built | Part of the core check workflow |
+| Classifier | ML model inside the app, no external AI service | TF-IDF + logistic regression, model v3 (`app/classifier`) | Built | Part of the core check workflow |
+| Explainer | Up to 3 reasons for a result | Up to 3 named warning signs with why they matter, or a fallback (`app/explainer`) | Built | Part of the core check workflow |
+| Warning signs | Hand-written signs, added to the architecture after testing on the reference set | The same (`app/signals`) | Built | The model alone missed family-impersonation scams |
+| Model Store | Model files in Azure Blob Storage (proposed) | The model file ships with the app in `models/`, checked against its checksum | Simplified | Only the storage behind Load model changes |
+| Retraining Pipeline | A monthly job, approved by a person before going live | A training script run by hand (`python -m training.train`) | Simplified | A person still runs and checks every retrain; only the schedule is dropped |
+| Feedback API: `POST /api/feedback` | "Report a wrong result" | Not built | Deferred | The feedback loop is in the target design only |
+| Feedback Service | Handles reports, with opt-in consent and redaction | Not built | Deferred | The feedback loop is in the target design only |
+| Feedback Store | Reported messages in Azure SQL Database (proposed) | Not built | Deferred | The feedback loop is in the target design only |
+| Monitoring | Application Insights: response times and error rates, never message text (proposed) | App Service's built-in logs, plus a `/health` check | Deferred | App Service's built-in logs are enough for the prototype |
+| Hosting | Azure App Service, able to run several copies behind a load balancer | Free F1 tier, one instance, one Gunicorn process | Simplified | Free with Azure for Students; more processes would multiply the in-memory rate limit |
 
-The prototype keeps the target's logical architecture (the same components and interfaces) and only simplifies the physical deployment: one free-tier App Service instance with the model file bundled, instead of separate Azure storage, database and monitoring services. The reasoning behind each label is in [docs/decisions.md](docs/decisions.md).
+The prototype keeps the target's logical architecture (the same components and interfaces) and only simplifies the physical deployment: one free-tier App Service instance with the model file bundled, instead of separate Azure storage, database and monitoring services.
 
 ## Path to production
 
 **What would break first under real load**
-- **The rate limit.** It's counted in memory (decisions 035, 037), so it's only correct with one Gunicorn process on one instance. Each extra process or instance would keep its own count, multiplying the 20-checks-an-hour limit.
-- **The free F1 tier.** It sleeps after about 20 minutes idle and is slow to wake (the page shows "Waking up the checker…", decision 044), and it has a daily CPU quota (020). With one process and 4 threads, only a few checks can run at once (037).
+- **The rate limit.** It's counted in memory, so it's only correct with one Gunicorn process on one instance. Each extra process or instance would keep its own count, multiplying the 20-checks-an-hour limit.
+- **The free F1 tier.** It sleeps after about 20 minutes idle and is slow to wake (the page shows "Waking up the checker…"), and it has a daily CPU quota. With one process and 4 threads, only a few checks can run at once.
 - **Memory per process.** Each process loads its own copy of scikit-learn and the model: about 160 MB, almost all of it scikit-learn (the model itself adds about 2 MB). Adding processes uses up a small tier's memory quickly.
 
 **What I would split out first, and why**
-- **The classifier, as its own service,** behind the Classify interface it already has (decision 006 kept this option open), so it can scale and be updated on its own. The check service wouldn't change: `create_app()` would pass it a small client with the same `classify()` method, which calls the model service over HTTP instead of running the model in the same process. That client needs timeouts and the existing "checker unavailable" fallback. The cleaned message text would now cross the network, so it must stay inside our own Azure setup, over HTTPS, and never be logged (011, 012).
+- **The classifier, as its own service,** behind the Classify interface it already has (the design kept this option open), so it can scale and be updated on its own. The check service wouldn't change: `create_app()` would pass it a small client with the same `classify()` method, which calls the model service over HTTP instead of running the model in the same process. That client needs timeouts and the existing "checker unavailable" fallback. The cleaned message text would now cross the network, so it must stay inside our own Azure setup, over HTTPS, and never be logged.
 
 **What else would change**
-- **A shared rate-limit store,** such as Redis, so every process and instance counts together (037).
-- **A paid App Service tier** with more than one instance behind the load balancer (008), and Always On so it doesn't sleep.
-- **Application Insights** for response times and error rates, never message text (018).
-- **The deferred "report a wrong result" feedback service and store,** with opt-in consent and redaction (014, 015). Reports would feed the monthly, human-approved retraining (016) rather than go straight into the model, because users often don't know whether a text really was a scam (028).
+- **A shared rate-limit store,** such as Redis, so every process and instance counts together.
+- **A paid App Service tier** with more than one instance behind the load balancer, and Always On so it doesn't sleep.
+- **Application Insights** for response times and error rates, never message text.
+- **The deferred "report a wrong result" feedback service and store,** with opt-in consent and redaction. Reports would feed the monthly, human-approved retraining rather than go straight into the model, because users often don't know whether a text really was a scam.
 
 ## Data
 
