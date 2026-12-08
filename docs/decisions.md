@@ -531,3 +531,19 @@ An `origin` column marks each message, and results are reported separately for e
 - **Reference set, design half (v2 → v3):** genuine texts correct 2 → 5 of 8, Be careful 5 → 3, Likely scam false alarms 1 → 0 (the new SIM text). Scams and marketing unchanged: none missed. The held-out half wasn't scored.
 - **The improvement is probably flattering:** the same author wrote the new training texts and the test messages, so they share wording ("Reply C to cancel", "Just a reminder of your..."). Real appointment texts from other senders may still be flagged.
 - **Splits:** adding rows changes which modern texts land in the test set, so v2's and v3's test scores on the new sources aren't on identical messages. Mishra's test set is unchanged (046).
+
+## 049 – Reasons name their warning sign; extra advice for family-style "new number" texts
+**Status:** Accepted (8 Dec 2026)
+**Context:** In user testing (`docs/user-testing.md`, finding 3), the "Hi Mam, my phone broke so this is my new number…" text showed "Be careful" with the advice "Contact the organisation using a number or website you already know." The sender claims to be family, not an organisation, which confused Mary and Aoife. The page couldn't tell which warning sign was found: the API only returned each reason's matched words (`term`) and its text.
+**Decision:**
+- **Interface change:** each reason from `POST /api/check` becomes `{sign, term, text}`. `sign` is the warning sign's name from `app/signals` (for example `new_number`, `link`, `money_request`), or `null` for a fallback reason. In `app/explainer`, `Reason` gets `sign: str | None = None` as its last field, so existing code that builds a `Reason` still works.
+- **Advice in the page:** `index.html` has a hidden list of advice keyed by sign name. So far there's one item, for `new_number`: "If it claims to be someone you know, call them on their usual number or check in person. Never send money first." `check.js` adds the advice for each matching sign as the first "What to do" item, whatever the result, copied with `textContent` (never as HTML).
+- **The result itself is unchanged:** the "Hi Mam" text stays "Be careful". Dan and Cian expected Likely scam, but that would need a new rule, and the developer wants results to come from the ML model (as in 041, where a sign never makes a result Likely scam on its own).
+**Alternatives considered:**
+- **Match the reason's text in the page:** no interface change, but fragile: rewording a reason in `app/signals` would silently stop the advice appearing.
+- **Change the result to Likely scam for family-style texts:** rejected, as above.
+**Consequences:**
+- **Interface change** to `POST /api/check` (recorded in `CLAUDE.md`). It only adds a field, so a client that ignores `sign` keeps working.
+- **Advice can be added for other signs** by adding an item to the hidden list, with no script change.
+- **Advice wording lives in the page,** next to the other "What to do" text, not in `app/signals`.
+- **Checked in headless Chrome:** the "Hi Mam" text shows the family advice first on Be careful; a family-style text with a link shows it first on Likely scam; the dentist reminder shows no extra advice.

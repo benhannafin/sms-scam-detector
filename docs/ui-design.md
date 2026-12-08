@@ -150,6 +150,7 @@ Below: **How it works** – three sunken tiles (STEP 1 Paste / STEP 2 Check / ST
 
 - **Confidence label:** "Confidence N%" for rated results. For **Unsure**: "N%, too low to rate" (no "Closest match" line, decision 036). With no meter: "We didn't recognise enough of this message to rate it." when nothing was recognised, and "We found warning signs, so we can't rate this message as legitimate." when a warning sign ruled out Looks legitimate (status `warning_signs`, decision 041).
 - **Warning signs** appear first in the reasons, as ordinary rows.
+- **Extra advice for a warning sign (decision 049):** when a reason's `sign` matches an item in the page's hidden `#sign-advice` list, that advice is added as the **first** item in "What to do", whatever the result. So far there's one: for `new_number`, "If it claims to be someone you know, call them on their usual number or check in person. Never send money first." It's copied as plain text, and the usual items follow unchanged.
 - **Reasons** come from the API's output – render whatever it returns; don't hard-code them. Words are never highlighted in the message: highlighted words would suggest they're why a message is a scam, which isn't how the model works (decision 042).
 
 ## 6. Motion

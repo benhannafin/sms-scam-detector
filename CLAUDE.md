@@ -27,7 +27,7 @@ One Flask app. One package per component. Packages talk **only through their int
 | Package | Role | Interface (in → out) |
 | --- | --- | --- |
 | `app/web` | Presentation: check, result and problem-with-input pages | Calls the API |
-| `app/api` | REST API, input validation, rate limiting | `POST /api/check`: `{message}` → `{label, confidence, status, reasons}` |
+| `app/api` | REST API, input validation, rate limiting | `POST /api/check`: `{message}` → `{label, confidence, status, reasons}`; each reason is `{sign, term, text}`, with `sign` null for a fallback (decision 049) |
 | `app/check_service` | Runs a check; applies the Unsure rules and warning signs | Check a message: text → check result |
 | `app/preprocessor` | Cleans text | Clean the text: raw text → cleaned text |
 | `app/classifier` | ML model (+ a mock with the same interface) | Classify: cleaned text → label + probability per class + recognised-term count; Load model: version → model |

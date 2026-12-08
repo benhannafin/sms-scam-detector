@@ -224,6 +224,38 @@ def test_script_shows_the_warning_signs_line_by_status():
     assert 'status === "warning_signs" ? template.dataset.warningSigns' in JS
 
 
+# ---------- Extra advice for a warning sign (decision 049) ----------
+
+NEW_NUMBER_ADVICE = (
+    "If it claims to be someone you know, call them on their usual number or check in person. "
+    "Never send money first."
+)
+
+
+def test_new_number_advice_is_hidden_in_the_page(page):
+    match = re.search(r'<ul id="sign-advice" hidden>(.*?)</ul>', page, re.S)
+    assert match
+    item = re.search(r'<li data-sign="new_number">(.*?)</li>', match.group(1), re.S)
+    assert collapse(item.group(1)) == NEW_NUMBER_ADVICE
+
+
+def test_every_sign_advice_names_a_real_warning_sign(page):
+    from app.signals.signals import SIGNS
+    names = {name for name, *_ in SIGNS}
+    advice = re.search(r'<ul id="sign-advice" hidden>(.*?)</ul>', page, re.S).group(1)
+    found = re.findall(r'data-sign="([^"]+)"', advice)
+    assert found and set(found) <= names
+
+
+def test_script_adds_sign_advice_by_name_as_text():
+    assert "reason.sign" in JS
+    assert "'#sign-advice [data-sign=\"' + reason.sign + '\"]'" in JS
+    assert "item.textContent = source.textContent" in JS
+    # Added for every result, before the usual "What to do" items.
+    assert 'addSignAdvice(content.querySelector(".what-to-do"), result.reasons)' in JS
+    assert "list.insertBefore(item, firstUsual)" in JS
+
+
 @pytest.mark.parametrize("code, text", [
     ("empty_message", "The box is empty. Paste the text message you want to check, then press Check message."),
     ("too_long", f"That message is too long. Paste a message of up to {MAX_MESSAGE_LENGTH} characters."),

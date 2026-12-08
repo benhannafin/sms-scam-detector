@@ -1,4 +1,4 @@
-"""POST /api/check: validate input and return a check result (decision 035)."""
+"""POST /api/check: validate input and return a check result (decisions 035, 049)."""
 from flask import Blueprint, current_app, jsonify, request
 
 MAX_MESSAGE_LENGTH = 1000
@@ -41,5 +41,8 @@ def check():
         label=result.label,
         confidence=result.confidence,
         status=result.status,
-        reasons=[{"term": reason.term, "text": reason.text} for reason in result.reasons],
+        reasons=[
+            {"sign": reason.sign, "term": reason.term, "text": reason.text}
+            for reason in result.reasons
+        ],
     )

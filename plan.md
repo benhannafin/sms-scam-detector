@@ -802,7 +802,7 @@ At 0.7, v2 shows Unsure for 69% of modern genuine and 43% of Smishtank training 
 **Notes after finishing:**
 
 ## Stage 13 – User testing and final fixes
-**Status:** In progress (8 Dec: user testing done, see `docs/user-testing.md`; fix 1 of 3 built: model v3)
+**Status:** In progress (8 Dec: user testing done, see `docs/user-testing.md`; fixes 1 and 2 of 3 built: model v3, family advice)
 **Goal:** people unfamiliar with the app try the finished version; record where they hesitate or misread results; fix what they find (decision 038).
 **Carried over from the Stage 10 discussion (13 Nov 2026), to confirm when planning:**
 - **Participants:** about 5, including at least one older or less tech-confident person.
@@ -816,7 +816,7 @@ At 0.7, v2 shows Unsure for 69% of modern genuine and 43% of Smishtank training 
 
 **Fixes chosen after user testing (developer, 8 Dec; details in `docs/user-testing.md`):**
 1. **Dentist false alarm (HIGH):** add 18 genuine appointment texts (M151–M168) and retrain as model v3; keep v1 and v2 (decision 048). **Built.**
-2. **Family-style "new number" texts:** extra advice, since "contact the organisation" doesn't fit a text claiming to be family. Not started.
+2. **Family-style "new number" texts:** extra advice, since "contact the organisation" doesn't fit a text claiming to be family. Reasons now carry their sign name (interface change, decision 049). **Built.**
 3. **STOP replies:** explain that replying STOP is normally free. Not started.
 
 Not changing: the low-confidence "54%" wording (for now); "Hi Mam" texts stay Be careful, with no rule to make them Likely scam.
@@ -827,3 +827,10 @@ Not changing: the low-confidence "54%" wording (for now); "Hi Mam" texts stay Be
 - [x] Texts added, v3 trained, tests updated, `pytest` passes (355)
 - [x] Developer reviews the results (8 Dec: "all good")
 - [ ] Committed and redeployed
+
+**Fix 2 – files:** `app/explainer/explainer.py` (`Reason.sign`), `app/api/routes.py` (`{sign, term, text}`), `app/web/templates/index.html` (hidden `#sign-advice` list), `app/web/static/js/check.js` (`addSignAdvice`), `tests/test_explainer.py`, `tests/test_api.py`, `tests/test_check_service.py`, `tests/test_web.py`, `CLAUDE.md`, `docs/ui-design.md`, `docs/decisions.md` (049).
+**Fix 2 – results:** sign reasons carry their name and fallbacks have `sign` null; the advice is in the page and copied as text. In headless Chrome: the "Hi Mam" text shows the family advice first on Be careful; a family-style text with a link shows it first on Likely scam; the dentist reminder is unchanged. 364 tests pass.
+**Fix 2 – done when:**
+- [x] Built, tests updated, `pytest` passes (364)
+- [x] Developer reviews (8 Dec)
+- [ ] Committed (redeploy later, with the other fixes)

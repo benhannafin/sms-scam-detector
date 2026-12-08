@@ -14,6 +14,9 @@ MAX_REASONS = 3
 class Reason:
     term: str | None
     text: str
+    # The warning sign's name from app/signals, or None for a fallback (decision 049).
+    # Last, with a default, so existing code that builds a Reason still works.
+    sign: str | None = None
 
 
 NO_SIGNS = Reason(term=None, text="No common warning signs found")
@@ -31,5 +34,5 @@ def explain(cleaned_text, prediction):
     if prediction.label == "spam":
         # The opt-out wording is the clearest marketing clue, so it leads.
         signs = sorted(signs, key=lambda sign: sign.name != "opt_out")
-    reasons = [Reason(term=sign.term, text=sign.text) for sign in signs][:MAX_REASONS]
+    reasons = [Reason(term=sign.term, text=sign.text, sign=sign.name) for sign in signs][:MAX_REASONS]
     return reasons or [FALLBACKS[prediction.label]]

@@ -75,7 +75,22 @@ def test_fallbacks_and_no_signs_have_no_term():
 
 def test_sign_reasons_record_the_matched_words():
     reasons = explain(clean_text("Visit www.example.com"), make_prediction("smishing"))
-    assert reasons == [Reason(term="urltoken", text=LINK)]
+    assert reasons == [Reason(term="urltoken", text=LINK, sign="link")]
+
+
+def test_sign_reasons_carry_the_sign_name():
+    message = "Hi mum, this is my new number, send me 200 at www.pay.com"
+    reasons = explain(clean_text(message), make_prediction("smishing"))
+    assert [reason.sign for reason in reasons] == ["new_number", "money_request", "link"]
+
+
+@pytest.mark.parametrize("label", ["smishing", "spam", "ham"])
+def test_fallbacks_have_no_sign(label):
+    assert explain("see you later", make_prediction(label))[0].sign is None
+
+
+def test_sign_defaults_to_none_so_older_code_still_works():
+    assert Reason(term=None, text="anything").sign is None
 
 
 @pytest.mark.parametrize("message", [

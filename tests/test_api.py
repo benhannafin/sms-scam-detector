@@ -37,10 +37,20 @@ def test_valid_request_returns_every_field(client):
         "confidence": 0.8,
         "status": "rated",
         "reasons": [
-            {"term": "urltoken", "text": "Contains a link: scam texts often lead to fake websites that look real."},
-            {"term": "claim", "text": "Mentions winning or a prize: offers that seem too good to be true are a common lure."},
+            {"sign": "link", "term": "urltoken", "text": "Contains a link: scam texts often lead to fake websites that look real."},
+            {"sign": "prize", "term": "claim", "text": "Mentions winning or a prize: offers that seem too good to be true are a common lure."},
         ],
     }
+
+
+def test_fallback_reason_has_a_null_sign():
+    # A fallback isn't a warning sign, so the page has no extra advice to match (decision 049).
+    prediction = Prediction("smishing", {"ham": 0.1, "spam": 0.1, "smishing": 0.8}, 5)
+    client = create_app(classifier=MockClassifier(prediction)).test_client()
+    body = post(client, json={"message": "see you later"}).get_json()
+    assert body["reasons"] == [
+        {"sign": None, "term": None, "text": "The wording is similar to scam texts the model learned from."}
+    ]
 
 
 def test_no_recognised_terms_gives_null_confidence():
@@ -58,7 +68,7 @@ def test_warning_signs_status_reaches_the_api():
         "label": "unsure",
         "confidence": None,
         "status": "warning_signs",
-        "reasons": [{"term": "new number", "text": "Says it's from a new or temporary number: scammers often pretend to be family or friends who've lost their phone."}],
+        "reasons": [{"sign": "new_number", "term": "new number", "text": "Says it's from a new or temporary number: scammers often pretend to be family or friends who've lost their phone."}],
     }
 
 
@@ -159,4 +169,4 @@ def test_real_model_works_through_the_api():
     body = response.get_json()
     assert response.status_code == 200
     assert (body["label"], body["status"]) == ("smishing", "rated")
-    assert body["reasons"][0] == {"term": "phonetoken", "text": "Contains a phone number: scam texts often give a number that goes to the scammer, not the real company."}
+    assert body["reasons"][0] == {"sign": "phone_number", "term": "phonetoken", "text": "Contains a phone number: scam texts often give a number that goes to the scammer, not the real company."}

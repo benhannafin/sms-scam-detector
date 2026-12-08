@@ -168,12 +168,14 @@ def test_real_unknown_words_are_unsure(real_service):
 NEW_NUMBER = Reason(
     term="new number",
     text="Says it's from a new or temporary number: scammers often pretend to be family or friends who've lost their phone.",
+    sign="new_number",
 )
 MONEY = Reason(
     term="send me 450",
     text="Asks you to send money: don't send money to a number you don't know without checking first.",
+    sign="money_request",
 )
-LINK = Reason(term="urltoken", text="Contains a link: scam texts often lead to fake websites that look real.")
+LINK = Reason(term="urltoken", text="Contains a link: scam texts often lead to fake websites that look real.", sign="link")
 
 
 def test_explanation_only_signs_never_change_a_legitimate_result():
@@ -226,6 +228,6 @@ def test_real_hi_mum_scam_is_no_longer_looks_legitimate(real_service):
     result = real_service.check("Hi mum, my phone is broken, this is my new number, can you send me money")
     assert (result.label, result.status, result.confidence) == ("unsure", "warning_signs", None)
     assert result.reasons[:2] == [
-        Reason(term="new number", text=NEW_NUMBER.text),
-        Reason(term="send me money", text=MONEY.text),
+        Reason(term="new number", text=NEW_NUMBER.text, sign="new_number"),
+        Reason(term="send me money", text=MONEY.text, sign="money_request"),
     ]

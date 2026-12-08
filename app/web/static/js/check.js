@@ -1,4 +1,4 @@
-// Home and result views (decisions 036, 042). The message is kept in memory only and is
+// Home and result views (decisions 036, 042, 049). The message is kept in memory only and is
 // only ever inserted as text, never as HTML.
 (function () {
   "use strict";
@@ -117,6 +117,22 @@
     return block;
   }
 
+  // Extra advice for a warning sign goes first in "What to do", whatever the result
+  // (decision 049). It's copied as text from the page's hidden list.
+  function addSignAdvice(list, reasons) {
+    const firstUsual = list.firstElementChild; // advice goes before this, in reason order
+    const added = new Set();
+    for (const reason of reasons) {
+      if (!reason.sign || added.has(reason.sign)) continue;
+      const source = document.querySelector('#sign-advice [data-sign="' + reason.sign + '"]');
+      if (!source) continue;
+      const item = document.createElement("li");
+      item.textContent = source.textContent;
+      list.insertBefore(item, firstUsual);
+      added.add(reason.sign);
+    }
+  }
+
   function showResult(message, result) {
     const template = document.getElementById("result-" + result.label) || document.getElementById("result-unsure");
     const label = template.id.replace("result-", "");
@@ -126,6 +142,8 @@
 
     if (hamWithSigns) content.querySelector(".summary").textContent = template.dataset.signsSummary;
     content.querySelector(".confidence").append(confidenceBlock(label, result.confidence, result.status, template));
+
+    addSignAdvice(content.querySelector(".what-to-do"), result.reasons);
 
     resultView.className = "view result--" + THEMES[label];
     verdictCard.replaceChildren(content);
