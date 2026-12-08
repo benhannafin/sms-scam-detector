@@ -34,6 +34,7 @@
 | `CLAUDE.md` | Standing instructions for Claude Code (also useful for any AI) |
 | `docs/learning_log.md` | Developer's own summaries after each stage |
 | `docs/ui-design.md` | Approved UI design spec for Stage 8 |
+| `docs/user-testing.md` | Deliverable 3 user testing: 5 participants, results on model v2, findings, and which fixes the developer chose for Stage 13 |
 | `README.md` | Setup and run instructions |
 | `data/README.md` | Dataset source, licence and known issues |
 
