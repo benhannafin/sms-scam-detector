@@ -157,6 +157,28 @@ The free plan sleeps after about 20 minutes idle, so the first visit afterwards 
 
 `create_app()` in `app/__init__.py` connects the components. Each package's `__init__.py` lists what other packages may use from it; packages only talk through those names.
 
+## Prototype vs target architecture
+
+| Component | In the target design | In the prototype | Label | Why |
+| --- | --- | --- | --- | --- |
+| Web UI | Check, result and problem-with-input pages that call the API | The same pages, plus example messages (`app/web`) | Built | Part of the core check workflow (019) |
+| REST API: `POST /api/check` and input validation | Validates input and returns `{label, confidence, status, reasons}` | The same endpoint and checks (`app/api`) | Built | Part of the core check workflow (019) |
+| Rate limiting | A limit on checks per client (013) | One fixed limit: 20 checks an hour per IP address, counted in memory (035, 037) | Simplified | Counting in memory suits one free-tier server (019, 035) |
+| Check Service | Runs a check and applies the Be careful rules | The same (`app/check_service`) | Built | Part of the core check workflow (019) |
+| Text Preprocessor | Cleans the text | The same (`app/preprocessor`) | Built | Part of the core check workflow (019) |
+| Classifier | ML model inside the app, no external AI service (009, 011) | TF-IDF + logistic regression, model v3 (`app/classifier`) | Built | Part of the core check workflow (019) |
+| Explainer | Up to 3 reasons for a result | Up to 3 named warning signs with why they matter, or a fallback (`app/explainer`, 043) | Built | Part of the core check workflow (019) |
+| Warning signs | Hand-written signs added to the architecture after Stage 11 (041, 043) | The same (`app/signals`) | Built | The model alone missed family-impersonation scams (041) |
+| Model Store | Model files in Azure Blob Storage (017, proposed) | The model file ships with the app in `models/`, checked against its checksum | Simplified | Only the storage behind Load model changes (019) |
+| Retraining Pipeline | A monthly job, approved by a person before going live (016) | A training script run by hand (`python -m training.train`) | Simplified | A person still runs and checks every retrain; only the schedule is dropped (016, 019) |
+| Feedback API: `POST /api/feedback` | "Report a wrong result" (014) | Not built | Deferred | Feedback loop is target design only (014, 019) |
+| Feedback Service | Handles reports, with opt-in consent and redaction (014, 015) | Not built | Deferred | Feedback loop is target design only (014, 019) |
+| Feedback Store | Reported messages in Azure SQL Database (015, 017, proposed) | Not built | Deferred | Feedback loop is target design only (014, 019) |
+| Monitoring | Application Insights: response times and error rates, never message text (018, proposed) | App Service's built-in logs, plus a `/health` check (044) | Deferred | App Service's built-in logs are enough for the prototype (018, 019) |
+| Hosting | Azure App Service, able to run several copies behind a load balancer (008) | Free F1 tier, one instance, one Gunicorn process (020, 037) | Simplified | Free with Azure for Students; more processes would multiply the in-memory rate limit (007, 020, 037) |
+
+The prototype keeps the target's logical architecture (the same components and interfaces) and only simplifies the physical deployment: one free-tier App Service instance with the model file bundled, instead of separate Azure storage, database and monitoring services. The reasoning behind each label is in [docs/decisions.md](docs/decisions.md).
+
 ## Data
 
 SMS Phishing Dataset for Machine Learning and Pattern Recognition – Mishra, S. and Soni, D. (2022), Mendeley Data, doi: 10.17632/f45bkkt8pr.1. Licensed CC BY 4.0.
