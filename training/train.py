@@ -88,7 +88,7 @@ def cross_validate(train, c):
 def choose_c(train):
     """Return the C with the highest macro F1, plus the score for each C tried."""
     scores = {
-        c: f1_score(train["label"], cross_validate(train, c), average="macro")
+        c: f1_score(train["label"], cross_validate(train, c), average="macro", zero_division=0)
         for c in C_VALUES
     }
     return max(scores, key=scores.get), scores
@@ -108,7 +108,7 @@ def compute_metrics(true_labels, predicted_labels):
         "messages": len(true_labels),
         "scam_vs_safe_recall": sum(p != "ham" for p in unwanted) / len(unwanted) if unwanted else None,
         "false_alarm_rate": sum(p != "ham" for p in genuine) / len(genuine) if genuine else None,
-        "macro_f1": f1_score(true_labels, predicted_labels, labels=LABELS, average="macro"),
+        "macro_f1": f1_score(true_labels, predicted_labels, labels=LABELS, average="macro", zero_division=0),
         "accuracy": accuracy_score(true_labels, predicted_labels),
         "per_class": {label: report[label] for label in LABELS},
         "confusion_matrix": {
